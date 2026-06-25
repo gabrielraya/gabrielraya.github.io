@@ -19,6 +19,7 @@ icon: 🤖  # the emoji used as the favicon (alternatively, provide image name i
 url: https://gabrielraya.github.io  # the base hostname & protocol for your site (change if using custom domain)
 baseurl:  # the subpath of your site, e.g. /blog/
 last_updated: true # set to true if you want to display last updated in the footer
+disable_disk_cache: true # avoid Windows permission issues with .jekyll-cache during local builds
 impressum_path:  # set to path to include impressum link in the footer, use the same path as permalink in a page, helps to conform with EU GDPR
 
 
@@ -136,10 +137,10 @@ exclude: [vendor]
 # Plug-ins
 plugins:
   - jekyll-email-protect
-  - jekyll-github-metadata
+  # - jekyll-github-metadata
   - jekyll-paginate-v2
   - jekyll/scholar
-  - jekyll-twitter-plugin
+  # - jekyll-twitter-plugin
   - jemoji
   # - material-sass
 
@@ -174,7 +175,7 @@ scholar:
 # -----------------------------------------------------------------------------
 
 imagemagick:
-  enabled: true # enables responsive images for your site (recomended, see https://github.com/alshedivat/al-folio/issues/537)
+  enabled: false # disabled locally to avoid slow/hanging responsive image generation on Windows
   widths:
     - 480
     - 800

@@ -88,15 +88,73 @@ _styles: >
   }
   .phase-card,
   .takeaway-card {
-    border: 1px solid #e2e2e2;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid rgba(0,0,0,0.10);
     border-radius: 8px;
     background: #fff;
-    padding: 0.85rem;
+    padding: 0.95rem 1rem 0.9rem;
+    box-shadow: 0 10px 26px rgba(31, 41, 55, 0.08);
+  }
+  .phase-card::before,
+  .takeaway-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: #0079FF;
+  }
+  .phase-card.memory,
+  .takeaway-card.memory {
+    border-color: rgba(37, 99, 235, 0.26);
+    border-left: 5px solid #2563eb;
+    background: #eef5ff;
+  }
+  .phase-card.memory::before,
+  .takeaway-card.memory::before {
+    background: #2563eb;
+  }
+  .phase-card.memory h3,
+  .takeaway-card.memory h3 {
+    color: #2563eb;
+  }
+  .phase-card.transition,
+  .takeaway-card.transition {
+    border-color: rgba(180, 83, 9, 0.28);
+    border-left: 5px solid #b45309;
+    background: #fff6d7;
+  }
+  .phase-card.transition::before,
+  .takeaway-card.transition::before {
+    background: #b45309;
+  }
+  .phase-card.transition h3,
+  .takeaway-card.transition h3 {
+    color: #b45309;
+  }
+  .phase-card.geometry,
+  .takeaway-card.geometry {
+    border-color: rgba(5, 150, 105, 0.26);
+    border-left: 5px solid #059669;
+    background: #ecfbf3;
+  }
+  .phase-card.geometry::before,
+  .takeaway-card.geometry::before {
+    background: #059669;
+  }
+  .phase-card.geometry h3,
+  .takeaway-card.geometry h3 {
+    color: #059669;
   }
   .phase-card h3,
   .takeaway-card h3 {
     font-size: 1rem;
     margin-top: 0;
+    font-weight: 700;
+  }
+  .phase-card p,
+  .takeaway-card p {
+    text-align: left;
   }
   .phase-card img {
     border-radius: 6px;
@@ -281,28 +339,28 @@ low-energy structure aligned with the data geometry.
 </p>
 
 <div class="phase-grid">
-  <div class="phase-card">
+  <div class="phase-card memory">
     <img src="{{ site.baseurl }}/assets/img/memorization_generalization/train_2_samples.png" alt="Two-sample memorization regime">
     <h3>Sample-level retrieval</h3>
-    <p align="justify">
+    <p>
       With few examples, individual samples define stable basins. Generation
       retrieves stored data.
     </p>
   </div>
 
-  <div class="phase-card">
+  <div class="phase-card transition">
     <img src="{{ site.baseurl }}/assets/img/memorization_generalization/train_9_samples.png" alt="Intermediate spurious-state regime">
     <h3>Spurious retrieval</h3>
-    <p align="justify">
+    <p>
       At the transition, memory basins interfere. New stable states appear away
       from the training samples.
     </p>
   </div>
 
-  <div class="phase-card">
+  <div class="phase-card geometry">
     <img src="{{ site.baseurl }}/assets/img/memorization_generalization/train_1000_samples.png" alt="Large-data generalization regime">
     <h3>Distribution-level structure</h3>
-    <p align="justify">
+    <p>
       With denser support, the low-energy region is no longer organized only
       around individual observations.
     </p>
@@ -427,24 +485,24 @@ the data distribution.
 </p>
 
 <div class="takeaway-grid">
-  <div class="takeaway-card">
+  <div class="takeaway-card memory">
     <h3>Low memory load</h3>
-    <p align="justify">
+    <p>
       Stored examples remain isolated attractors. Sampling returns training
       examples.
     </p>
   </div>
 
-  <div class="takeaway-card">
+  <div class="takeaway-card transition">
     <h3>Transition regime</h3>
-    <p align="justify">
+    <p>
       Basins interfere. Spurious attractors appear away from the training set.
     </p>
   </div>
 
-  <div class="takeaway-card">
+  <div class="takeaway-card geometry">
     <h3>Generalizing regime</h3>
-    <p align="justify">
+    <p>
       Generation is no longer dominated by sample-level retrieval.
     </p>
   </div>

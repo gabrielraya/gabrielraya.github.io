@@ -1,9 +1,17 @@
 ---
+
 layout: paper
-title: "Noise Scheduling<br>as Information-Guided Allocation in Diffusion Training"
+title: "Noise Scheduling as Information-Guided Allocation"
+description: "A diffusion noise schedule is not just a corruption curve. During training, it decides where optimization effort is spent. InfoNoise makes that allocation data-adaptive."
+
+teaser_title: '<p align="center"><strong>A good noise schedule can become the wrong training allocation.</strong></p>'
+teaser_caption: 'The animations show how conditional entropy $H(X_0 \mid X_u)$ evolves along the corruption path for CIFAR-10, FFHQ, DNA, and ImageNet. The steep part of each curve marks where noisy observations reduce uncertainty about the clean sample fastest. That region shifts across datasets, resolutions, and representations. InfoNoise uses this information profile to adapt where training noise levels are sampled.'
+
 date: 2026-02-10
-published: false
-tags: diffusion noise-schedule efficient-training InfoNoise symmetry-breaking
+published: true
+comments: true
+permalink: /blog/2026/infonoise/
+tags: diffusion noise-schedule efficient-training InfoNoise symmetry-breaking adaptive-schedules
 
 affiliations:
   - "JADS & Tilburg University"
@@ -32,45 +40,54 @@ authors:
   - name: Luca Ambrogioni
     affil: 4
 
-# Optional teaser stack. Use this only if the page template renders it cleanly.
 image:
   - location: "assets/img/infonoise/entropy_evolution.gif"
   - location: "assets/img/infonoise/entropy_evolution_dna.gif"
   - location: "assets/img/infonoise/entropy_evolution_cifar10.gif"
   - location: "assets/img/infonoise/entropy_evolution_imagenet.gif"
 
-teaser_title: '<p align="center"><strong>The useful training noise region is not fixed.</strong></p>'
-teaser_caption: "The conditional entropy profile shows how uncertainty about the clean target $x_0$ changes across noise levels. The steep region marks where uncertainty is resolved fastest. This region shifts across datasets, resolutions, and representations, which is why fixed schedules often need retuning."
-
 arxiv: "https://arxiv.org/abs/2602.18647"
+
 # github: "https://github.com/gabrielraya/infonoise"
 
 _styles: >
   .method { font-variant: small-caps; }
 
   .key-message {
-    padding: 0.75rem 1rem;
-    margin: 1rem 0 1.25rem;
+    padding: 0.8rem 1rem;
+    margin: 1rem 0 1.35rem;
     border-left: 4px solid #0079FF;
     background: rgba(0, 121, 255, 0.06);
     border-radius: 0 6px 6px 0;
     font-size: 1.02em;
   }
 
-  .tldr-box {
+  .status-note {
+    padding: 0.85rem 1rem;
+    margin: 0.25rem 0 1.35rem;
+    border: 1px solid rgba(0, 121, 255, 0.18);
+    border-left: 4px solid #0079FF;
+    border-radius: 8px;
+    background: rgba(0, 121, 255, 0.055);
+    color: #263238;
+    font-size: 0.98rem;
+    line-height: 1.45;
+  }
+
+  .tldr-box, .checklist-box {
     padding: 1rem 1.25rem;
-    margin: 1rem 0 1.25rem;
+    margin: 1rem 0 1.35rem;
     border: 1px solid rgba(0,0,0,0.1);
     border-radius: 8px;
     background: #fafafa;
   }
 
-  .tldr-box ul {
+  .tldr-box ul, .checklist-box ul {
     margin-bottom: 0;
     padding-left: 1.25rem;
   }
 
-  .tldr-box li {
+  .tldr-box li, .checklist-box li {
     margin-bottom: 0.35rem;
   }
 
@@ -78,19 +95,73 @@ _styles: >
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 0.85rem;
-    margin: 1rem 0 1.25rem;
+    margin: 1rem 0 1.35rem;
   }
 
   .contract-card {
+    position: relative;
+    overflow: hidden;
     border: 1px solid rgba(0,0,0,0.10);
-    border-radius: 12px;
+    border-radius: 8px;
     background: #fff;
-    padding: 0.75rem 0.85rem;
+    padding: 0.95rem 1rem 0.9rem;
+    box-shadow: 0 10px 26px rgba(31, 41, 55, 0.08);
+  }
+
+  .contract-card::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 4px;
+    background: #0079FF;
+  }
+
+  .contract-card.allocation {
+    border-color: rgba(37, 99, 235, 0.26);
+    border-left: 5px solid #2563eb;
+    background: #eef5ff;
+  }
+
+  .contract-card.allocation::before {
+    background: #2563eb;
+  }
+
+  .contract-card.allocation .contract-kicker {
+    color: #2563eb;
+  }
+
+  .contract-card.entropy {
+    border-color: rgba(5, 150, 105, 0.26);
+    border-left: 5px solid #059669;
+    background: #ecfbf3;
+  }
+
+  .contract-card.entropy::before {
+    background: #059669;
+  }
+
+  .contract-card.entropy .contract-kicker {
+    color: #059669;
+  }
+
+  .contract-card.adaptive {
+    border-color: rgba(180, 83, 9, 0.28);
+    border-left: 5px solid #b45309;
+    background: #fff6d7;
+  }
+
+  .contract-card.adaptive::before {
+    background: #b45309;
+  }
+
+  .contract-card.adaptive .contract-kicker {
+    color: #b45309;
   }
 
   .contract-kicker {
     font-size: 0.9rem;
     color: rgba(0,0,0,0.62);
+    font-weight: 700;
     margin-bottom: 0.25rem;
   }
 
@@ -105,6 +176,21 @@ _styles: >
     line-height: 1.35;
   }
 
+  .schedule-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 1rem 0 1.35rem;
+  }
+
+  .schedule-pill {
+    border: 1px solid rgba(0,0,0,0.12);
+    border-radius: 999px;
+    padding: 0.3rem 0.7rem;
+    background: #fff;
+    font-size: 0.95rem;
+  }
+
   .figure-caption {
     margin-top: 1rem;
     font-size: 1em;
@@ -112,129 +198,180 @@ _styles: >
     text-align: justify;
   }
 
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    margin: 1rem 0 1.35rem;
+  }
+
+  .results-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+
+  .results-table th,
+  .results-table td {
+    border-bottom: 1px solid rgba(0,0,0,0.10);
+    padding: 0.45rem 0.45rem;
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .results-table th:first-child,
+  .results-table td:first-child,
+  .results-table th:nth-child(2),
+  .results-table td:nth-child(2) {
+    text-align: left;
+  }
+
+  .results-table th {
+    font-weight: 700;
+    background: #f6f8fa;
+  }
+
+  .results-table .method-col {
+    background: rgba(0, 121, 255, 0.08);
+    font-weight: 700;
+  }
+
   @media (max-width: 820px) {
     .contract-row { grid-template-columns: 1fr; }
   }
 ---
 
+<div class="status-note">
+  <strong>Work in progress.</strong>
+  This post is being polished as we prepare the full release. The core ideas and figures are ready to read, and the code will be added soon.
+</div>
+
 <p align="justify">
-  Diffusion training is usually controlled by a noise schedule. The schedule is often treated as a technical choice, but it has a direct role: it decides which denoising problems the model sees during training. Together with the loss weight, it determines where optimization effort is spent along the corruption path.
+  Noise schedules are an essential design choice in diffusion models. They are also an awkward one. Everyone agrees that they matter, but the name hides several different decisions that are easy to mix together: how noise is added, which noise levels are sampled during training, how losses are weighted, and where the sampler later evaluates the trained model.
 </p>
 
 <p align="justify">
-  <span class="method">InfoNoise</span> starts from a simple allocation view. A schedule is the control variable. The information profile is the target. Instead of inheriting a fixed schedule from another dataset or retuning one by trial and error, <span class="method">InfoNoise</span> estimates where uncertainty about the clean sample is being resolved during training and adapts the training noise distribution toward that region.
+  This is why schedule design often feels less like a principle and more like inherited infrastructure. Early DDPMs used a linear \(\beta_t\) schedule. Improved DDPM made cosine schedules a strong default. EDM separated many design choices and popularized a log-normal distribution over noise levels. More recent rectified-flow text-to-image models use logit-normal timestep sampling to bias training toward perceptually relevant scales. Each of these choices works somewhere. That is useful, but it also creates a practical problem: when starting a new diffusion project, we often inherit a schedule because it worked for a related setting, not because we know it is the right allocation for the current one.
+</p>
+
+<p align="justify">
+  If you are new to this topic, Sander Dieleman's post <a href="https://sander.ai/2024/06/14/noise-schedules.html" target="_blank" rel="noopener">Noise schedules considered harmful</a> is the best place to start. The useful lesson is not that schedules are unimportant. It is almost the opposite: schedules matter so much that using one word for several different objects can obscure what is actually being changed.
+</p>
+
+<p align="justify">
+  This post picks up from the adaptive end of that story. The question is not only which schedule family to choose before training. The harder question is why a fixed schedule should transfer at all. A schedule tuned for natural images may put training effort in a useful part of the path for CIFAR-10, FFHQ, or ImageNet. But if we move to binarized images, digitized pixels, DNA sequences, or language, there is no reason the same part of the path should remain the most useful.
 </p>
 
 <div class="contract-row">
-  <div class="contract-card">
-    <div class="contract-kicker">Problem</div>
-    <div class="contract-title">Schedules allocate blindly</div>
+  <div class="contract-card allocation">
+    <div class="contract-kicker">Hidden variable</div>
+    <div class="contract-title">Training allocation</div>
     <p class="contract-desc">
-      Fixed schedules choose where training updates go before measuring where the target data resolve uncertainty.
+      A schedule is not only a corruption curve. With the loss weight, it decides where optimization effort goes.
     </p>
   </div>
-  <div class="contract-card">
-    <div class="contract-kicker">Signal</div>
-    <div class="contract-title">The information profile</div>
+  <div class="contract-card entropy">
+    <div class="contract-kicker">Reference signal</div>
+    <div class="contract-title">Entropy-rate profile</div>
     <p class="contract-desc">
-      Conditional-entropy rate identifies the noise levels where observations most rapidly reduce uncertainty about \(x_0\).
+      The useful region is where noisy observations reduce uncertainty about the clean sample fastest.
     </p>
   </div>
-  <div class="contract-card">
-    <div class="contract-kicker">Method</div>
-    <div class="contract-title">Online allocation</div>
+  <div class="contract-card adaptive">
+    <div class="contract-kicker">Minimal intervention</div>
+    <div class="contract-title">Adaptive sampler</div>
     <p class="contract-desc">
-      InfoNoise estimates this profile from denoising losses and refreshes only the training noise distribution.
+      <span class="method">InfoNoise</span> changes the training-noise distribution while leaving the rest of the recipe fixed.
     </p>
   </div>
 </div>
 
-<div class="key-message">
-  <strong>Core idea.</strong>
-  Noise schedules decide where training happens. The information profile tells where training is useful. <span class="method">InfoNoise</span> estimates that profile online and updates the allocation during training.
-</div>
-
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">TL;DR</h2>
-
-<div class="tldr-box">
-  <ul>
-    <li><strong>Diffusion training is an allocation problem.</strong> A model is trained on many denoising problems indexed by noise level, not on one task.</li>
-    <li><strong>Schedules and loss weights induce effective allocation.</strong> The schedule controls how often each noise level is sampled; the loss weight controls how much that error matters.</li>
-    <li><strong>The useful allocation is data-dependent.</strong> Different datasets, resolutions, and representations resolve uncertainty in different noise regions.</li>
-    <li><strong>The information profile is the target.</strong> Conditional-entropy rate identifies where noisy observations most rapidly reduce uncertainty about \(x_0\).</li>
-    <li><strong>InfoNoise estimates this target online.</strong> It uses denoising losses already computed during training and changes only the training noise distribution.</li>
-    <li><strong>The empirical signature is asymmetric.</strong> InfoNoise preserves strong schedules when they are already aligned and improves compute efficiency when the informative region shifts.</li>
-  </ul>
-</div>
-
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">The allocation view</h2>
-
 <p align="justify">
-  A diffusion model learns to reverse a corruption process. At each noise level, the model receives a corrupted observation \(x_u\) of a clean sample \(x_0\). Different noise levels define different posterior inference problems. At high noise, the observation may contain little recoverable information about the clean sample. At low noise, much of the structure may already be determined. Between these extremes lies the region where noisy observations change what can be inferred about \(x_0\).
+  The community has repeatedly noticed a related pattern. Many successful schedules and weightings put extra pressure on intermediate noise levels: not the almost-clean endpoint, and not the pure-noise endpoint, but the region where signal and noise are both present. People describe this in different coordinates: middle timesteps, intermediate noise, logSNR near zero, perceptually relevant scales, or a transition region between signal-dominated and noise-dominated regimes.
 </p>
 
 <p align="justify">
-  The training schedule decides how often these denoising problems are visited. The loss weight decides how strongly each error enters the objective. Once schedules are expressed in a common prediction space, these two factors combine into an effective allocation over the corruption path:
-</p>
-
-<p align="center">
-  \[
-  \phi(u) = \pi(u)w(u).
-  \]
+  But “the middle” is not an invariant object. The middle of time is not necessarily the middle of \(\sigma\). The middle of \(\sigma\) is not necessarily the middle of log-SNR. And none of these coordinates tells us, by itself, where a particular dataset reveals information about its clean samples. A middle-biased schedule may be a good guess for one representation and a poor guess for another.
 </p>
 
 <p align="justify">
-  Here, \(\pi(u)\) is the density with which path location \(u\) is sampled, and \(w(u)\) is the corresponding loss weight. This is why the schedule is not a standalone object. Its effect depends on the loss weighting and prediction parameterization. Different schedule-weight combinations can place the same effective training effort along the path.
+  The object we want is therefore not the middle of a coordinate. It is the part of the corruption path where noisy observations actually reduce uncertainty about the clean sample. That is the point of <span class="method">InfoNoise</span>: turn the vague intuition that “some intermediate region matters” into a data-dependent target for training allocation.
 </p>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">Figure 1: the whole story</h2>
-
-<figure class="text-center my-4" style="max-width: 920px; margin-left: auto; margin-right: auto;">
-  <img src="{{ site.baseurl }}/assets/img/infonoise/overview.png"
-       alt="InfoNoise allocation mismatch overview"
-       class="img-fluid d-block w-100"
-       style="border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10);"
-       loading="lazy">
-  <figcaption class="figure-caption">
-    <strong>The information profile defines the allocation target in diffusion training.</strong>
-    <strong>(a)</strong> In a two-state Gaussian channel, uncertainty is not resolved uniformly along the path. The entropy-rate profile peaks at the decision window where noisy observations most rapidly reveal the clean state.
-    <strong>(b)</strong> In mature image regimes, inherited schedules already place effort near the informative region, so <span class="method">InfoNoise</span> preserves the allocation while recovering this region online.
-    <strong>(c)</strong> Under shift, the information profile moves while inherited allocation remains fixed, producing allocation mismatch. <span class="method">InfoNoise</span> estimates the shifted profile online and redirects training toward the region where uncertainty is resolved.
-  </figcaption>
-</figure>
+<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">The schedule is not what the optimizer sees</h2>
 
 <p align="justify">
-  Panel (a) shows the local phenomenon. The model does not gain information about \(x_0\) at a constant rate. In the toy channel, the posterior first averages over possible clean states and then rapidly commits to one of them. The entropy-rate peak marks this decision window. It is not simply the place where uncertainty is largest. It is the place where uncertainty changes fastest.
+  A diffusion model is trained on many denoising problems. At one noise level, the model may only need to restore fine detail. At another, it may need to infer coarse structure. At very high noise, the observation may contain almost no usable information about the clean sample. The schedule decides how often these problems appear during training, but that is only part of the story.
 </p>
 
 <p align="justify">
-  Panel (b) explains why strong image schedules often work. In mature image benchmarks, schedule design has already been shaped by years of empirical tuning. The inherited allocation overlaps the informative region, so online adaptation should mostly recover and preserve this allocation rather than move far away from it.
+  The optimizer does not see a named schedule. It sees examples and weighted losses. If some noise levels are sampled often and their errors are weighted heavily, those regions dominate training. If other noise levels are sampled rarely or downweighted, they almost disappear. Once written this way, a schedule stops looking like a curve and starts looking like a distribution of training pressure.
 </p>
 
 <p align="justify">
-  Panel (c) shows the failure mode. When the representation, sequence structure, or modality changes, the informative region can move. A schedule inherited from images still places updates where they were useful in the source regime. The target regime then receives too many updates where noisy observations resolve little uncertainty. <span class="method">InfoNoise</span> adapts by estimating the shifted information profile online.
-</p>
-
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">The information profile</h2>
-
-<p align="justify">
-  Effective allocation describes where training effort is placed. The information profile describes where that effort is most informative. The relevant quantity is not the uncertainty that remains at a noise level, but the rate at which the noisy observation reduces uncertainty about \(x_0\) as we move along the path.
-</p>
-
-<p align="justify">
-  For affine-Gaussian corruption paths,
+  Let \(u\) denote a coordinate along a corruption path, written in the data-to-noise direction. For an affine Gaussian path,
 </p>
 
 <p align="center">
   \[
   x_u = a(u)x_0 + b(u)\epsilon,
   \qquad
-  \epsilon \sim \mathcal N(0,I),
+  \epsilon \sim \mathcal N(0,I).
   \]
 </p>
 
 <p align="justify">
-  the signal-to-noise ratio is \(\gamma(u)=a(u)^2/b(u)^2\). After standardization, the channel is equivalent to a Gaussian observation of \(x_0\). The I--MMSE identity links the rate of conditional entropy to Bayes-optimal denoising error:
+  The coordinate \(u\) could be time, noise scale, log-SNR, or another monotone parameterization. At each \(u\), the model faces a different denoising problem. If the training sampler has density \(\pi(u)\), the loss has weight \(w(u)\), and the denoising risk at that noise level is \(R_x(u;\theta)\), then the training objective can be written as
+</p>
+
+<p align="center">
+  \[
+  \mathcal L(\theta)
+  =
+  \int
+  \underbrace{\pi(u)w(u)}_{\phi(u)}
+  R_x(u;\theta)\,du .
+  \]
+</p>
+
+<p align="justify">
+  The named schedule is not the only important object here. The product
+  \[
+  \phi(u)=\pi(u)w(u)
+  \]
+  is the effective training allocation. It tells us how much the objective cares about each part of the denoising path after sampling and weighting have been taken into account.
+</p>
+
+<p align="justify">
+  This is the first useful reframing. If a schedule sweep improves a model, it may not be because one corruption curve is magically better than another. It may be because the sweep moved training effort toward a more useful part of the path.
+</p>
+
+<div class="key-message">
+  <strong>Allocation view.</strong>
+  Noise schedules are usually drawn as curves, but during training they behave more like a budget. They help decide which denoising problems receive updates. The question is where that budget should go.
+</div>
+
+<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">Allocation needs a target</h2>
+
+<p align="justify">
+  Once we look at schedules this way, the next question is unavoidable. If training effort can be moved around the path, what should it be moved toward?
+</p>
+
+<p align="justify">
+  Raw denoising loss is not enough. A noise level can have high loss because it is important, but it can also have high loss because the problem is nearly impossible. A low-loss region may be easy because the model has already learned it, or because there was little uncertainty there to resolve in the first place.
+</p>
+
+<p align="justify">
+  We instead look at conditional entropy:
+</p>
+
+<p align="center">
+  \[
+  H(X_0 \mid X_u).
+  \]
+</p>
+
+<p align="justify">
+  This quantity asks how much uncertainty remains about the clean sample \(X_0\) after observing the noisy sample \(X_u\). At high noise, the observation says little about \(X_0\). At low noise, it almost reveals \(X_0\). The interesting region is where this uncertainty changes fastest.
 </p>
 
 <p align="center">
@@ -243,18 +380,36 @@ _styles: >
   \propto
   \left|
   \frac{d}{du}H(X_0 \mid X_u)
-  \right|
+  \right|.
+  \]
+</p>
+
+<p align="justify">
+  We call this the information profile. It is not “the middle” of an arbitrary coordinate. It is the part of the path where noisy observations reduce uncertainty about the clean sample most rapidly.
+</p>
+
+<p align="justify">
+  For affine Gaussian corruption paths, this profile is connected to Bayes-optimal denoising error through the I-MMSE identity. If the signal-to-noise ratio is
+  \[
+  \gamma(u)=\frac{a(u)^2}{b(u)^2},
+  \]
+  then, up to normalization,
+</p>
+
+<p align="center">
+  \[
+  \rho^\star(u)
   =
   \frac{1}{2}|\gamma'(u)|\,\mathrm{MMSE}(u).
   \]
 </p>
 
 <p align="justify">
-  Large values of \(\rho^\star(u)\) identify path locations where posterior uncertainty changes most rapidly. This is the target for allocation. A fixed schedule works when its induced allocation overlaps this profile. It wastes effort when the profile shifts and allocation remains inherited from a different regime.
-</p>
-
-<p align="justify">
-  In VE coordinates, where \(x_\sigma=x_0+\sigma\epsilon\), this specializes to
+  In VE coordinates, where
+  \[
+  x_\sigma=x_0+\sigma\epsilon,
+  \]
+  the same relationship becomes
 </p>
 
 <p align="center">
@@ -266,17 +421,31 @@ _styles: >
 </p>
 
 <p align="justify">
-  This distinction matters. MMSE measures how much posterior uncertainty remains. Entropy rate marks where that uncertainty changes fastest. <span class="method">InfoNoise</span> uses this rate-like signal to decide where training allocation should move.
+  The MMSE tells us how much uncertainty remains. The entropy rate tells us where uncertainty is being resolved. That distinction is the reason this profile is useful as an allocation target: it does not simply chase large errors; it identifies where the denoising problem is changing.
 </p>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">From structure formation to allocation</h2>
+<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">The decision window</h2>
+
+<figure class="text-center my-4" style="max-width: 920px; margin-left: auto; margin-right: auto;">
+  <img src="{{ site.baseurl }}/assets/img/infonoise/overview.png"
+       alt="InfoNoise allocation mismatch overview"
+       class="img-fluid d-block w-100"
+       style="border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10);"
+       loading="lazy">
+  <figcaption class="figure-caption">
+    <strong>Allocation only helps if it lands in the informative region.</strong>
+    <strong>(a)</strong> In a two-state Gaussian channel, the posterior changes most quickly in a narrow decision window.
+    <strong>(b)</strong> In mature image settings, inherited schedules often already place effort near this region.
+    <strong>(c)</strong> Under representation or modality shift, the information profile can move while the inherited allocation stays put.
+  </figcaption>
+</figure>
 
 <p align="justify">
-  This view connects to our earlier work on <a href="{{ '/blog/2023/symmetry-breaking-diffusion-models/' | relative_url }}">spontaneous symmetry breaking in diffusion models</a>. That work studied generation as a trajectory with qualitatively different regimes. Some parts of the path remain weakly structured; other parts drive movement toward data-manifold structure.
+  The toy example shows the local mechanism. At high noise, the posterior averages over possible clean states. At low noise, the clean state has essentially been decided. Between these regimes, the observation begins to select one explanation over another. The entropy-rate peak marks this decision window.
 </p>
 
 <p align="justify">
-  <span class="method">InfoNoise</span> asks the corresponding training question. If structure is recovered unevenly along the denoising path, then training effort should not be chosen without measuring where recovery happens. The information profile gives a concrete signal for this: it identifies where observations are most informative about the clean sample.
+  This is close to what people often mean informally when they say that intermediate noise levels matter. But the figure also shows why the informal version is not enough. The useful region is not defined by being halfway along a chosen axis. It is defined by the posterior changing quickly.
 </p>
 
 <figure class="text-center my-4" style="max-width: 760px; margin-left: auto; margin-right: auto;">
@@ -291,178 +460,193 @@ _styles: >
        style="border-radius: 0 0 8px 8px; box-shadow: 0 4px 16px rgba(0,0,0,0.10); margin-top: 16px;"
        loading="lazy">
   <figcaption class="figure-caption">
-    <strong>A decision window in the denoising path.</strong>
-    In the toy problem, the optimal denoiser changes from averaging over possible clean samples to committing to one branch. The entropy-rate peak marks the same intermediate window. The CIFAR-10 diagnostic shows the same qualitative phenomenon: the largest changes in the optimal denoised prediction occur in an intermediate noise range, not uniformly across the path.
-  </figcaption>
-</figure>
-
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">Why schedules need retuning</h2>
-
-<p align="justify">
-  The information profile is not fixed by the algorithm alone. It depends on the data distribution, resolution, representation, and corruption path. This is why a schedule tuned in one regime may transfer poorly to another. It carries the source allocation into a target denoising problem without checking whether the informative region moved.
-</p>
-
-<p align="justify">
-  Many hand-designed schedules can be read as different guesses about where the high-leverage band lies. Retuning a schedule often means moving probability mass until the induced allocation happens to overlap the informative region. In this sense, schedule search is repeated allocation search.
-</p>
-
-<figure class="text-center my-4" style="max-width: 760px; margin-left: auto; margin-right: auto;">
-  <img src="{{ site.baseurl }}/assets/img/infonoise/schedule_zoo_diagram.png"
-       alt="Schedule zoo and informative region"
-       class="img-fluid d-block w-100"
-       style="border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10);"
-       loading="lazy">
-  <figcaption class="figure-caption">
-    <strong>Hand-designed schedules are guesses about where training effort should go.</strong>
-    Many schedules place probability mass over a narrow region of noise levels. They work when this region overlaps the information profile of the data. <span class="method">InfoNoise</span> estimates the informative region online instead of selecting it by schedule search.
-  </figcaption>
-</figure>
-
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">How InfoNoise works</h2>
-
-<p align="justify">
-  <span class="method">InfoNoise</span> changes only one part of the training recipe: the training noise distribution. The objective, loss weighting, prediction parameterization, architecture, optimizer, EMA, augmentations, inference sampler, and evaluation budget remain fixed. This isolates the effect of training allocation.
-</p>
-
-<p align="justify">
-  During training, denoising losses are already computed at sampled noise levels. <span class="method">InfoNoise</span> aggregates these losses by noise level, estimates the information profile, regularizes the estimate with lightweight calibration, and periodically refreshes the sampling distribution. The method is therefore not an auxiliary model, not a new denoising objective, and not an inference-time discretization trick. It is an online adaptation of where training updates are spent.
-</p>
-
-<figure class="text-center my-4" style="max-width: 760px; margin-left: auto; margin-right: auto;">
-  <img src="{{ site.baseurl }}/assets/img/infonoise/infonoise_method_overview.png"
-       alt="InfoNoise method overview"
-       class="img-fluid d-block w-100"
-       style="border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10);"
-       loading="lazy">
-  <figcaption class="figure-caption">
-    <strong>InfoNoise in one loop.</strong>
-    Training losses are collected by noise level, converted into an online estimate of where uncertainty is being resolved, and used to refresh the training noise distribution. The learned profile can also be used to construct an inference grid, <em>InfoGrid</em>, at a fixed number of function evaluations.
-  </figcaption>
-</figure>
-
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">What changes in practice</h2>
-
-<p align="justify">
-  The empirical prediction is asymmetric. If a fixed schedule already places effort near the information profile, online adaptation should preserve matched-budget quality and move little. If the profile shifts, adaptation should redirect training effort and reduce wasted updates.
-</p>
-
-<figure class="text-center my-4" style="max-width: 860px; margin-left: auto; margin-right: auto;">
-  <img src="{{ site.baseurl }}/assets/img/infonoise/speedup_1x3.png"
-       alt="InfoNoise matched and shifted speedup"
-       class="img-fluid d-block w-100"
-       style="border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10);"
-       loading="lazy">
-  <figcaption class="figure-caption">
-    <strong>InfoNoise preserves matched-budget quality and improves compute efficiency under shift.</strong>
-    Speedup measures how much less training compute <span class="method">InfoNoise</span> needs to reach the final quality of the strongest fixed schedule under the same training recipe and evaluation budget.
+    <strong>The optimal denoiser changes most in the transition region.</strong>
+    In the toy problem, the optimal denoiser moves from averaging over possible clean samples to committing to one branch. The CIFAR-10 diagnostic shows the same qualitative behavior in a real image setting: the optimal denoised prediction changes most in an intermediate region, not uniformly across the path.
   </figcaption>
 </figure>
 
 <p align="justify">
-  This is the pattern we observe. In mature image regimes, tuned schedules already allocate near the informative region, so <span class="method">InfoNoise</span> preserves the quality of strong fixed schedules and sometimes reaches it earlier. In shifted representation and modality regimes, the informative region moves while inherited allocation remains fixed. There, <span class="method">InfoNoise</span> redirects training effort and reaches the strongest fixed-schedule target with up to \(3\times\) less training compute.
+  This also connects to our earlier work on <a href="{{ '/blog/2023/symmetry-breaking-diffusion-models/' | relative_url }}">spontaneous symmetry breaking in diffusion models</a>. In generation, structure is not recovered uniformly along the reverse trajectory. There are regimes where samples remain ambiguous, and regimes where they commit. Here we ask the training-side version of the same question: if the denoising problem changes unevenly along the path, why should training effort be inherited from a fixed schedule?
 </p>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">Alignment explains the gains</h2>
+<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">A schedule sweep is allocation search</h2>
 
 <p align="justify">
-  The speedups are not just a generic effect of adaptivity. The alignment analysis compares the effective allocation induced by inherited schedules and by <span class="method">InfoNoise</span> against post hoc diagnostic information profiles. These diagnostic profiles are computed after training and are not given to <span class="method">InfoNoise</span> during training.
-</p>
-
-<figure class="text-center my-4" style="max-width: 920px; margin-left: auto; margin-right: auto;">
-  <img src="{{ site.baseurl }}/assets/img/infonoise/matched_shifted_profile_datasets.png"
-       alt="Matched and shifted information profile alignment"
-       class="img-fluid d-block w-100"
-       style="border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10);"
-       loading="lazy">
-  <figcaption class="figure-caption">
-    <strong>Alignment with the information profile determines whether schedule transfer succeeds.</strong>
-    In CIFAR-10 and FFHQ, inherited image allocations already overlap the measured informative region, and <span class="method">InfoNoise</span> recovers a similar allocation online. In binarized images, DNA, and text, the informative region shifts away from the inherited allocation, and <span class="method">InfoNoise</span> redirects sampling toward the shifted profile without manual retuning.
-  </figcaption>
-</figure>
-
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">Schedule search is allocation search</h2>
-
-<p align="justify">
-  When practitioners adapt diffusion models to a new dataset or modality, they often retune the noise schedule by training several candidate settings and keeping the best one. In the allocation view, these trials are not mysterious. Each schedule setting induces a different allocation over noise levels. Retuning helps when the selected setting moves that allocation closer to the information profile.
-</p>
-
-<p align="justify">
-  The EDM log-normal training distribution gives a clean example. Holding the objective, weighting, parameterization, model, optimizer, sampler, and evaluation fixed, changing \(P_{\mathrm{mean}}\) shifts the sampling density over \(\log\sigma\). This changes where training effort is placed. On DNA, performance improves as the allocation moves toward the measured information profile. <span class="method">InfoNoise</span> reaches the same informative region from online loss statistics in a single run.
+  The DNA experiment makes the allocation view concrete. We keep the objective, weighting, prediction parameterization, model, optimizer, sampler, and evaluation protocol fixed. The only change is \(P_{\mathrm{mean}}\), the location parameter of the EDM log-normal training distribution. Moving this parameter shifts training effort along \(\log\sigma\).
 </p>
 
 <figure class="text-center my-4" style="max-width: 920px; margin-left: auto; margin-right: auto;">
   <img src="{{ site.baseurl }}/assets/img/infonoise/dna_edm_alignment_search_1x3.png"
-       alt="DNA schedule search as allocation search"
+       alt="DNA EDM schedule search as allocation search"
        class="img-fluid d-block w-100"
        style="border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10);"
        loading="lazy">
   <figcaption class="figure-caption">
-    <strong>Schedule search is repeated allocation search.</strong>
-    Changing only \(P_{\mathrm{mean}}\) shifts the EDM effective allocation along the DNA corruption path. Allocations closer to the information profile reach the strongest fixed schedule's final quality with fewer training updates. <span class="method">InfoNoise</span> reaches the same region online from one run.
+    <strong>A schedule sweep repeatedly searches for the right allocation.</strong>
+    Sweeping the EDM \(P_{\mathrm{mean}}\) parameter moves training effort along the DNA corruption path. Allocations closer to the information profile reach the target Sei-FID with fewer processed examples. <span class="method">InfoNoise</span> moves toward this region online, without training a sweep of fixed schedules.
   </figcaption>
 </figure>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">The learned allocation stabilizes</h2>
-
 <p align="justify">
-  An adaptive schedule should not simply chase noisy loss fluctuations. In <span class="method">InfoNoise</span>, warm-up only seeds the first estimate. After the first rebuilds, sampling follows the online information profile. On DNA, changing the warm-up prior across EDM log-normal, log-uniform in \(\sigma\), and log-\(\sigma\) constant-entropy changes final Sei-FID by only \(0.007\), indicating that the final allocation is set by online adaptation rather than initialization.
+  This is the practical motivation. If the useful region were known in advance, we could tune a fixed schedule to place mass there. But in a new representation or modality, that region is often exactly what we do not know. A fixed schedule guesses once. A sweep guesses repeatedly. <span class="method">InfoNoise</span> uses a signal measured during training to update the guess.
 </p>
 
-<figure class="text-center my-4" style="max-width: 920px; margin-left: auto; margin-right: auto;">
-  <img src="{{ site.baseurl }}/assets/img/infonoise/online_region_learning.png"
-       alt="InfoNoise online profile learning and CDF convergence"
-       class="img-fluid d-block w-100"
-       style="border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10);"
-       loading="lazy">
-  <figcaption class="figure-caption">
-    <strong>InfoNoise moves toward the information profile and stabilizes.</strong>
-    The online profile estimate moves toward the post hoc diagnostic profile, which is computed from a reference denoiser and never used during training. Sampler-CDF changes fall below \(10^{-2}\) after the first rebuilds, indicating stable allocation rather than loss-fluctuation tracking.
-  </figcaption>
-</figure>
-
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">Allocation gains persist under guidance</h2>
+<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">InfoNoise only moves the sampler</h2>
 
 <p align="justify">
-  Guidance changes the inference procedure, so it tests whether the benefit comes from training allocation rather than from a lucky unguided sampler. We evaluate the text model with classifier-free guidance while fixing the guidance scale, sampler, and training recipe. Only the training noise distribution differs. <span class="method">InfoNoise</span> reaches higher MAUVE sooner under the same guided sampler, indicating that the gain comes from training-time allocation rather than inference tuning.
-</p>
-
-<figure class="text-center my-4" style="max-width: 680px; margin-left: auto; margin-right: auto;">
-  <img src="{{ site.baseurl }}/assets/img/infonoise/mauve_running_best_all.png"
-       alt="InfoNoise guided language generation MAUVE"
-       class="img-fluid d-block w-100"
-       style="border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10);"
-       loading="lazy">
-  <figcaption class="figure-caption">
-    <strong>InfoNoise improves guided language generation.</strong>
-    With the guided sampler fixed, the adaptive training allocation reaches higher MAUVE sooner than inherited fixed schedules.
-  </figcaption>
-</figure>
-
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">Why this matters</h2>
-
-<p align="justify">
-  Noise schedules are often treated as implementation details. They are not. Together with loss weighting, they decide which denoising problems dominate training. As diffusion models move beyond well-tuned image benchmarks into new representations, sequence domains, scientific data, and multimodal systems, schedule transfer becomes less reliable. The informative region can move, and fixed schedules do not know that it moved.
+  <span class="method">InfoNoise</span> is deliberately narrow. It does not change the architecture, objective, loss weighting, prediction parameterization, optimizer, EMA, augmentations, inference sampler, or evaluation budget. It changes only the distribution from which training noise levels are sampled.
 </p>
 
 <p align="justify">
-  <span class="method">InfoNoise</span> makes this allocation data-adaptive. It replaces repeated schedule search with an online estimate of where uncertainty is resolved in the current training regime. More broadly, it suggests that diffusion training should be organized around the information profile of the denoising problem, rather than around schedule families inherited from another domain.
+  During training, the model already computes denoising losses. <span class="method">InfoNoise</span> tracks these losses across noise levels, converts them into an online estimate of the information profile, and uses that estimate to update the training noise density:
 </p>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">What to remember</h2>
+<p align="center">
+  \[
+  \pi(u)
+  \quad\longrightarrow\quad
+  \pi_{\mathrm{InfoNoise}}(u).
+  \]
+</p>
 
-<div class="tldr-box">
+<p align="justify">
+  The adapted density defines a CDF, and inverse-CDF sampling draws new noise levels from it. With \(w(u)\) unchanged, moving \(\pi(u)\) moves the effective allocation
+</p>
+
+<p align="center">
+  \[
+  \phi(u)=\pi(u)w(u).
+  \]
+</p>
+
+<div class="checklist-box">
   <ul>
-    <li><strong>The schedule is the control variable.</strong> It decides where training updates go.</li>
-    <li><strong>The information profile is the target.</strong> It identifies where uncertainty about \(x_0\) is resolved.</li>
-    <li><strong>The target moves.</strong> Datasets, resolutions, representations, and modalities can shift the informative region.</li>
-    <li><strong>InfoNoise adapts online.</strong> It estimates the profile from denoising losses and refreshes the training noise distribution.</li>
-    <li><strong>The intervention is minimal.</strong> Objective, loss weighting, prediction parameterization, architecture, optimizer, and sampler remain fixed.</li>
+    <li><strong>Track</strong> denoising losses across corruption levels.</li>
+    <li><strong>Estimate</strong> an online information profile \(\widehat{\rho}(u)\).</li>
+    <li><strong>Adapt</strong> the training-noise density \(\pi_{\mathrm{InfoNoise}}(u)\).</li>
+    <li><strong>Sample</strong> new training noise levels by inverse CDF while keeping the rest of training fixed.</li>
   </ul>
 </div>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">Links</h2>
+<figure class="text-center my-4" style="max-width: 760px; margin-left: auto; margin-right: auto;">
+  <img src="{{ site.baseurl }}/assets/img/infonoise/entropic_scheduler_cifar10_clean.png"
+       alt="InfoNoise inverse-CDF training noise sampler"
+       class="img-fluid d-block w-100"
+       style="border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10);"
+       loading="lazy">
+  <figcaption class="figure-caption">
+    <strong>Adaptive sampling without changing the denoising objective.</strong>
+    <span class="method">InfoNoise</span> estimates an information profile online, converts it into a training-noise density, and samples new noise levels through the inverse CDF. The intervention is an allocation change, not a new prediction target.
+  </figcaption>
+</figure>
+
+<p align="justify">
+  This is the first step toward adaptive schedule design in the training sense. The schedule is no longer chosen once, before the distribution of denoising difficulty is known. It is adjusted using a data-dependent signal from the current training run.
+</p>
+
+<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">What changes in practice</h2>
+
+<p align="justify">
+  The empirical pattern is intentionally asymmetric. In standard image regimes, fixed schedules have already been tuned extensively. There, <span class="method">InfoNoise</span> mostly recovers a similar allocation and matches strong baselines. That is not a failure of adaptivity; it is what should happen when the inherited allocation is already good.
+</p>
+
+<p align="justify">
+  The larger gains appear when the inherited allocation is mismatched. In binarized images, digitized images, DNA, and language, the informative region shifts. A schedule tuned for one regime can spend too many updates elsewhere. <span class="method">InfoNoise</span> helps because it follows the measured information profile rather than assuming the image-tuned allocation still applies.
+</p>
+
+<div class="table-wrap">
+  <table class="results-table">
+    <thead>
+      <tr>
+        <th>Dataset</th>
+        <th>Metric</th>
+        <th>NFE</th>
+        <th>LogU</th>
+        <th>Cos</th>
+        <th>FM</th>
+        <th>EDM</th>
+        <th>KG</th>
+        <th class="method-col">InfoNoise</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr><td>Fashion</td><td>FID down</td><td>35</td><td>2.75</td><td>1.76</td><td>1.93</td><td>1.78</td><td>1.82</td><td class="method-col">1.71</td></tr>
+      <tr><td>CIFAR uncond.</td><td>FID down</td><td>35</td><td>5.93</td><td>2.16</td><td>2.31</td><td>2.04</td><td>2.00</td><td class="method-col">1.98</td></tr>
+      <tr><td>CIFAR cond.</td><td>FID down</td><td>35</td><td>4.45</td><td>2.11</td><td>2.13</td><td>1.85</td><td>1.84</td><td class="method-col">1.84</td></tr>
+      <tr><td>FFHQ 64</td><td>FID down</td><td>79</td><td>4.68</td><td>2.69</td><td>2.72</td><td>2.53</td><td>2.54</td><td class="method-col">2.53</td></tr>
+      <tr><td>bMNIST</td><td>FID down</td><td>35</td><td>0.63</td><td>0.52</td><td>0.38</td><td>0.53</td><td>0.38</td><td class="method-col">0.33</td></tr>
+      <tr><td>bFashion</td><td>FID down</td><td>35</td><td>1.10</td><td>1.20</td><td>0.80</td><td>0.94</td><td>1.22</td><td class="method-col">0.69</td></tr>
+      <tr><td>Digit. CIFAR</td><td>FID down</td><td>255</td><td>17.30</td><td>-</td><td>-</td><td>9.90</td><td>-</td><td class="method-col">3.10</td></tr>
+      <tr><td>DNA</td><td>Sei-FID down</td><td>35</td><td>0.61</td><td>0.42</td><td>0.44</td><td>0.45</td><td>0.43</td><td class="method-col">0.42</td></tr>
+      <tr><td>OWT-2</td><td>MAUVE up</td><td>127</td><td>0.68</td><td>-</td><td>-</td><td>0.83</td><td>-</td><td class="method-col">0.87</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p align="justify">
+  This table should not be read as saying that adaptive schedules always beat hand-designed schedules. The cleaner reading is: when a mature fixed schedule is already aligned, <span class="method">InfoNoise</span> preserves that allocation; when the information profile moves, <span class="method">InfoNoise</span> follows it.
+</p>
+
+<figure class="text-center my-4" style="max-width: 920px; margin-left: auto; margin-right: auto;">
+  <img src="{{ site.baseurl }}/assets/img/infonoise/matched_shifted_profile_datasets.png"
+       alt="Matched and shifted information profile diagnostics across datasets"
+       class="img-fluid d-block w-100"
+       style="border-radius: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.10);"
+       loading="lazy">
+  <figcaption class="figure-caption">
+    <strong>Schedule transfer works when the profile stays put.</strong>
+    In matched image regimes, inherited schedules already allocate effort near the measured information profile. Under representation or modality shift, the profile moves away from the inherited allocation. This is where adaptive training noise sampling matters most.
+  </figcaption>
+</figure>
+
+<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">What this does not solve</h2>
+
+<p align="justify">
+  <span class="method">InfoNoise</span> is not a complete theory of diffusion schedules. It adapts the training noise distribution, not the whole training system. The loss weight, prediction parameterization, architecture, optimizer, sampler, guidance mechanism, and endpoint choices still matter. Training allocation and inference discretization are related, but they are not the same problem.
+</p>
+
+<p align="justify">
+  The online estimate also has practical degrees of freedom: warm-up, smoothing, binning, calibration, and boundary behavior near deterministic limits. These are not cosmetic details. They affect how quickly the sampler should move and how much noise should be trusted in the profile estimate.
+</p>
+
+<p align="justify">
+  The point is therefore not that schedule design disappears. The point is that one expensive part of schedule design can be made explicit and data-adaptive. Instead of repeatedly sweeping a schedule family to find where effort should go, we can estimate where uncertainty is being resolved and allocate training there.
+</p>
+
+<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">How to think about schedules after this</h2>
+
+<p align="justify">
+  The allocation view changes the checklist. When a schedule works or fails, ask:
+</p>
+
+<div class="checklist-box">
+  <ul>
+    <li>Which object changed: the corruption path, the training sampler, the loss weight, the prediction target, or the inference grid?</li>
+    <li>After weighting, where is the effective allocation \(\phi(u)=\pi(u)w(u)\)?</li>
+    <li>Does that allocation overlap the conditional-entropy-rate profile of the current data?</li>
+    <li>If a schedule parameter is swept, is the sweep mainly moving mass along log-SNR?</li>
+    <li>If the representation or modality changed, should the informative region be expected to stay in the same place?</li>
+  </ul>
+</div>
+
+<p align="justify">
+  A fixed schedule is not wrong by default. It is wrong when it allocates training effort to the wrong part of the denoising path. For familiar image settings, years of empirical tuning have often already found a good allocation. For new domains, that inherited allocation is a guess.
+</p>
+
+<p align="justify">
+  <span class="method">InfoNoise</span> replaces that guess with a measured target: the rate at which noisy observations reduce uncertainty about the clean sample. That is the practical shift. Noise-schedule design becomes less about choosing a named curve, and more about asking where the current data actually become informative.
+</p>
+
+<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">Further reading</h2>
 
 <ul>
-  <li><a href="https://arxiv.org/abs/2602.18647">Paper</a></li>
-  <!-- <li><a href="https://github.com/gabrielraya/infonoise">Code</a></li> -->
+  <li><a href="https://arxiv.org/abs/2602.18647" target="_blank" rel="noopener">InfoNoise paper</a></li>
+  <li><a href="https://sander.ai/2024/06/14/noise-schedules.html" target="_blank" rel="noopener">Sander Dieleman: Noise schedules considered harmful</a></li>
+  <li><a href="https://arxiv.org/abs/2006.11239" target="_blank" rel="noopener">DDPM: Denoising Diffusion Probabilistic Models</a></li>
+  <li><a href="https://arxiv.org/abs/2102.09672" target="_blank" rel="noopener">Improved DDPM</a></li>
+  <li><a href="https://arxiv.org/abs/2206.00364" target="_blank" rel="noopener">EDM: Elucidating the Design Space of Diffusion-Based Generative Models</a></li>
+  <li><a href="https://arxiv.org/abs/2303.09556" target="_blank" rel="noopener">Efficient Diffusion Training via Min-SNR Weighting Strategy</a></li>
+  <li><a href="https://arxiv.org/abs/2305.08891" target="_blank" rel="noopener">Common Diffusion Noise Schedules and Sample Steps are Flawed</a></li>
+  <li><a href="https://arxiv.org/abs/2403.03206" target="_blank" rel="noopener">Scaling Rectified Flow Transformers for High-Resolution Image Synthesis</a></li>
+  <li><a href="https://arxiv.org/abs/cs/0412108" target="_blank" rel="noopener">The I-MMSE identity</a></li>
 </ul>

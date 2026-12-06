@@ -65,7 +65,9 @@
 
   const video = animation.querySelector("video");
   const controls = animation.querySelector("[data-animation-controls]");
-  const dataset = animation.querySelector("[data-dataset]");
+  const tablist = animation.querySelector('[role="tablist"]');
+  const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+  const plot = animation.querySelector('[role="tabpanel"]');
   const play = animation.querySelector("[data-animation-play]");
   const range = animation.querySelector("[data-animation-frame]");
   const counter = animation.querySelector("[data-frame-count]");
@@ -73,6 +75,7 @@
   const fps = Number(animation.dataset.fps);
   const frames = Number(animation.dataset.frames);
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let selected = tabs[0];
   let pendingFrame = null;
   let callback = null;
 
@@ -91,7 +94,7 @@
   function loadSelectedVideo() {
     if (!video.hasAttribute("src")) {
       video.preload = "auto";
-      video.src = dataset.selectedOptions[0].dataset.video;
+      video.src = selected.dataset.video;
     }
   }
   function playbackError() {
@@ -107,8 +110,14 @@
     if (motion.matches) video.pause();
   }
 
-  dataset.addEventListener("change", () => {
-    const selected = dataset.selectedOptions[0];
+  function selectDataset(tab) {
+    if (tab === selected) return;
+    selected.setAttribute("aria-selected", "false");
+    selected.tabIndex = -1;
+    selected = tab;
+    selected.setAttribute("aria-selected", "true");
+    selected.tabIndex = 0;
+    plot.setAttribute("aria-labelledby", selected.id);
     video.pause();
     pendingFrame = null;
     video.removeAttribute("src");
@@ -118,6 +127,25 @@
     video.load();
     status.hidden = true;
     showFrame(1);
+  }
+  tablist.addEventListener("click", (event) => {
+    const tab = event.target.closest('[role="tab"]');
+    if (tab) selectDataset(tab);
+  });
+  tablist.addEventListener("keydown", (event) => {
+    const index = tabs.indexOf(event.target);
+    if (index < 0) return;
+    let next;
+    switch (event.key) {
+      case "ArrowRight": next = (index + 1) % tabs.length; break;
+      case "ArrowLeft": next = (index - 1 + tabs.length) % tabs.length; break;
+      case "Home": next = 0; break;
+      case "End": next = tabs.length - 1; break;
+      default: return;
+    }
+    event.preventDefault();
+    selectDataset(tabs[next]);
+    tabs[next].focus();
   });
   play.addEventListener("click", () => {
     if (video.paused) {

@@ -26,17 +26,25 @@
     </header>
     {% if include.teaser and page.image and page.image.size > 0 %}
     <figure class="v3-teaser{% if include.demo %} v3-teaser-interactive{% endif %}"{% if include.demo %} id="figure1"{% endif %}>
-      {% if page.teaser_title %}<div class="v3-teaser-title paper-teaser-title">{{ page.teaser_title | markdownify }}</div>{% endif %}
+      {% capture teaser_title %}
+        {% if page.teaser_title %}<div class="v3-teaser-title paper-teaser-title">{{ page.teaser_title | markdownify }}</div>{% endif %}
+      {% endcapture %}
       {% if include.demo %}
         {% include v3/article_animation.html animation=include.demo %}
+        <figcaption class="figure-caption paper-teaser-caption v3-animation-panel">
+          {{ teaser_title }}
+          {% if page.teaser_caption %}<p>{{ page.teaser_caption }}</p>{% endif %}
+          <p class="v3-animation-instructions">Choose a dataset using the tabs above the figure. Use <strong>Play</strong> or <strong>Pause</strong> to control playback, and drag the <strong>Frame</strong> slider to step through the noising path. Playback pauses when the figure scrolls out of view.</p>
+        </figcaption>
       {% else %}
-      <div class="frame">
-        <div id="figure1" class="paper-teaser-stack {% if page.image.size >= 3 %}paper-teaser-grid{% endif %}">
-          {% for img in page.image %}{% if img.location %}<img class="img-fluid d-block w-100" src="{{ img.location | relative_url }}" alt="Teaser">{% endif %}{% endfor %}
+        {{ teaser_title }}
+        <div class="frame">
+          <div id="figure1" class="paper-teaser-stack {% if page.image.size >= 3 %}paper-teaser-grid{% endif %}">
+            {% for img in page.image %}{% if img.location %}<img class="img-fluid d-block w-100" src="{{ img.location | relative_url }}" alt="Teaser">{% endif %}{% endfor %}
+          </div>
         </div>
-      </div>
+        {% if page.teaser_caption %}<figcaption class="figure-caption paper-teaser-caption">{{ page.teaser_caption }}</figcaption>{% endif %}
       {% endif %}
-      {% if page.teaser_caption %}<figcaption class="figure-caption paper-teaser-caption">{{ page.teaser_caption }}</figcaption>{% endif %}
     </figure>
     {% endif %}
   </div>

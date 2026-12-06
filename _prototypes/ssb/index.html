@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>When one well becomes two · Gabriel Raya</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="player.mjs"></script>
+</head>
+<body>
+  <main>
+    <header class="intro">
+      <div class="overline"><span>GABRIEL RAYA</span><a href="https://arxiv.org/html/2305.19693v3#S3.SS1">NeurIPS 2023 · Figure 1a ↗</a></div>
+      <h1>When one well becomes two</h1>
+      <p>Follow stochastic reverse diffusion toward two equally likely data points. Watch what happens to fluctuations around the origin as the restoring force weakens.</p>
+    </header>
+
+    <section class="experiment" aria-label="Two-point reverse VP diffusion">
+      <div class="transport">
+        <button id="play" class="play" type="button">Play</button>
+        <div class="timeline">
+          <div class="timeline-label"><label for="time">Reverse time</label><output id="clock" for="time" aria-live="off"></output></div>
+          <div class="slider"><input id="time" type="range" min="0" value="0" step="1" aria-describedby="range-help"><span id="critical-tick" aria-hidden="true"></span></div>
+          <div id="range-help" class="range-help"><span>Noise</span><span>Near data</span></div>
+        </div>
+        <button id="jump" type="button">Jump to critical</button>
+      </div>
+
+      <div class="plots">
+        <figure>
+          <div class="figure-head"><h2>Potential</h2><span>U(x, t) − U(0, t)</span></div>
+          <canvas id="potential" role="img" aria-label="Instantaneous reverse-drift potential, with particle positions shown on a separate row below the curve." aria-describedby="potential-note"></canvas>
+          <figcaption id="potential-note">Dots show particle positions on the x-axis. The plot rescales as the ensemble evolves.</figcaption>
+        </figure>
+
+        <figure>
+          <div class="figure-head"><h2>Sample paths</h2><span>Stochastic reverse VP</span></div>
+          <canvas id="trajectories" role="img" aria-label="Simulated paths in reverse time. Smooth solid branches mark stable instantaneous drift equilibria, a dashed branch marks the unstable origin, and a vertical line marks the critical time." aria-describedby="path-note"></canvas>
+          <figcaption id="path-note" class="legend">
+            <span><i class="swatch samples"></i> Sample paths</span>
+            <span><i class="swatch stable"></i> Stable equilibria</span>
+            <span><i class="swatch unstable"></i> Unstable origin</span>
+          </figcaption>
+        </figure>
+      </div>
+
+      <div class="observation">
+        <div class="curvature">
+          <span class="eyebrow">CURVATURE AT x = 0</span>
+          <output id="curvature" aria-live="off"></output>
+        </div>
+        <div class="interpretation">
+          <h2 id="regime"></h2>
+          <p id="explanation"></p>
+        </div>
+      </div>
+
+      <div class="options">
+        <form id="seed-form">
+          <label for="seed">Seed</label>
+          <input id="seed" name="seed" type="number" min="0" max="4294967295" step="1" value="43" required>
+          <button type="submit">Reset</button>
+          <button type="button" id="new-seed">New seed</button>
+        </form>
+        <div class="follow"><label for="follow">Follow a path</label><select id="follow"><option value="-1">All paths</option></select><output id="position" for="follow" aria-live="off"></output></div>
+      </div>
+      <span class="sr-only" id="announcement" role="status"></span>
+      <noscript><p class="noscript">JavaScript is required to run the stochastic simulation.</p></noscript>
+    </section>
+
+    <p class="model-note">The marker is at θ<sub>c</sub> = √(√2 − 1). The ensemble starts from the exact finite-time noisy mixture. Playback stops at t = 0.9999, before the two Gaussians collapse to point masses.</p>
+  </main>
+</body>
+</html>

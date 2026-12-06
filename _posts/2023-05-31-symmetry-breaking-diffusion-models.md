@@ -138,16 +138,16 @@ By exploring the potential below, you can observe the expected change in the sha
 
 <!-- Add the necessary HTML elements -->
 <div id="container" style="display: flex; flex-wrap: wrap; justify-content: space-between; max-width: 100%;" >
-  <div id="plot1" style="flex: 0 0 50%;  box-sizing: border-box;"></div>
-  <div id="plot2" style="flex: 0 0 50%; box-sizing: border-box;"></div>
+  <div id="plot1" style="flex: 1 1 270px; min-width: 0;"></div>
+  <div id="plot2" style="flex: 1 1 270px; min-width: 0;"></div>
 </div>
 
 <!-- Add the script tags to include d3.js -->
 <script src="https://d3js.org/d3.v5.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/9.4.4/math.min.js"></script>
 
-<input type="range" min="0" max="0.97" value="0.0" id="a-slider" step="0.01">
-<!-- Add a text element to display the slider value -->
+<label for="a-slider">Normalized sampling time <i>t</i></label>
+<input type="range" min="0" max="0.97" value="0.0" id="a-slider" step="0.01" aria-describedby="slider-value">
 <p id="slider-value"></p>
 
 
@@ -159,101 +159,75 @@ By exploring the potential below, you can observe the expected change in the sha
 
   // Load the JSON data
   d3.json('{{ site.baseurl }}/assets/img/ssdm/data.json').then(function(data) {
-    var theta = data.theta;
+    var thetaSamples = data.theta;
     var x_up = data.x_up;
     var x_down = data.x_down;
-    var x_mid = data.x_mid;
     var x_range = data.x_range;
     var y_range = data.y_range;
     var u = data.u;
     var v = data.v;
 
-    // Set margins and dimensions
-    var margin = { top: 20, right: 0, bottom: 40, left: 50 };
-    var width = 0.35 * Math.min(window.innerWidth, window.innerHeight) - margin.left - margin.right;
-    var height = 0.8 * width; // Make the plots square-sized
-    var theta_c = Math.sqrt(Math.sqrt(2) - 1); // Calculate theta_c
+    var margin = { top: 20, right: 24, bottom: 40, left: 52 };
+    var width = 300;
+    var height = 240;
+    var svgWidth = width + margin.left + margin.right;
+    var svgHeight = height + margin.top + margin.bottom;
+    var betaMin = 0.1;
+    var betaMax = 20;
+    var betaDelta = betaMax - betaMin;
+    var sliderStep = Number(aSlider.attr("step"));
+    var theta_c = Math.sqrt(Math.sqrt(2) - 1);
+    // Invert the integrated linear VP schedule at the zero-curvature point.
+    var logCriticalTheta = Math.log(theta_c);
+    var criticalTime = 1 + 4 * logCriticalTheta /
+      (Math.sqrt(betaMin ** 2 - 4 * betaDelta * logCriticalTheta) + betaMin);
 
-    // Determine the domain of x values
-    var xDomain = d3.extent([...theta, 1.01], function(d) {
-      return d;
-    });
+    var xDomain = [0, 1];
+    var yDomain = d3.extent([...x_up, ...x_down, 1.1]);
+    var xScale2 = d3.scaleLinear().domain(xDomain).range([0, width]);
+    var yScale2 = d3.scaleLinear().domain(yDomain).range([height, 0]);
 
+    var branchLine = d3.line()
+      .x(function(d) { return xScale2(d[0]); })
+      .y(function(d) { return yScale2(d[1]); });
 
-    // Determine the domain of y values
-    var yDomain = d3.extent([...x_up, ...x_down, ...x_mid, 1.1], function(d) {
-      return d;
-    });
-
-    // Create scales
-    var xScale1 = d3.scaleLinear()
-      .domain(xDomain)
-      .range([0, width]);
-
-    var yScale1 = d3.scaleLinear()
-      .domain(yDomain)
-      .range([height, 0]);
-
-    var xScale2 = d3.scaleLinear()
-      .domain(xDomain)
-      .range([0, width]);
-
-    var yScale2 = d3.scaleLinear()
-      .domain(yDomain)
-      .range([height, 0]);
-
-    // Create line function
-    var line = d3.line()
-      .x(function(d, i) {
-        return xScale1(theta[i]);
-      })
-      .y(function(d) {
-        return yScale1(d);
-      });
-
-      // Create SVG element for Plot 1
+    // Create SVG element for Plot 1
       var svg1 = d3.select("#plot1")
         .append("svg")
-        .attr("width", width + margin.left + margin.right)
-        .attr("height", height + margin.top + margin.bottom)
+        .attr("viewBox", [0, 0, svgWidth, svgHeight].join(" "))
+        .style("display", "block")
+        .style("width", "100%")
+        .style("height", "auto")
+        .attr("role", "img")
+        .attr("aria-label", "Potential at the selected sampling time")
         .append("g")
         .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 
       // Create SVG element for Plot 2
       var svg2 = d3.select("#plot2")
         .append("svg")
-        .attr("width",  width + margin.left + margin.right)
-        .attr("height", height + margin.top + margin.bottom)
+        .attr("viewBox", [0, 0, svgWidth, svgHeight].join(" "))
+        .style("display", "block")
+        .style("width", "100%")
+        .style("height", "auto")
+        .attr("role", "img")
+        .attr("aria-label", "Fixed points versus the VP signal coefficient theta")
         .append("g")
         .attr("transform", "translate(" + margin.left + "," + margin.top + ")");
 
 
-    // Function to compute the value of theta_fn
-    function theta_fn(s, beta_max, beta_min) {
-      if (Array.isArray(s)) {
-        for (var i = 0; i < s.length; i++) {
-          if (!(0 <= s[i] && s[i] <= 1)) {
-            throw new Error("t should be in the interval [0, 1]");
-          }
-        }
-      } else {
-        if (!(0 <= s && s <= 1)) {
-          throw new Error("t should be in the interval [0, 1]");
-        }
-      }
-
-      var factor = -0.25 * s ** 2 * (beta_max - beta_min) - 0.5 * s * beta_min;
-      return Math.exp(factor);
+    function thetaAt(forwardTime) {
+      // theta(s) = exp(-1/2 * integral_0^s beta(r) dr).
+      return Math.exp(-0.5 * betaMin * forwardTime - 0.25 * betaDelta * forwardTime ** 2);
     }
 
-    // Function to draw the graph for Plot 1
-    function drawGraph1(a) {
+    function drawGraph1(t, theta, beta) {
       // Clear the existing graph
       svg1.selectAll("*").remove();
 
-      // Generate data points based on the current value of a
-      var data = d3.range(-3, 3, 0.1).map(function(x) {
-        return { x: x, y: calculatePotential(x, a, 0.1, 20, 1.0, 1000) };
+      var data = d3.range(-30, 31).map(function(index) {
+        var x = index / 10;
+        return { x: x, y: calculatePotential(x, theta, beta) };
       });
 
       // Determine the domain of x values
@@ -310,10 +284,10 @@ By exploring the potential below, you can observe the expected change in the sha
         .attr("x", -height / 2)
         .attr("y", -margin.left + 20)
         .style("text-anchor", "middle")
-        .text("u(x, T-t)");
+        .text("u(x, t)");
 
-      // Add the message if theta is between 0.62 and 0.65
-      if (0.62 <= a && a <= 0.65) {
+      // The exact transition can lie between two representable slider values.
+      if (Math.abs(t - criticalTime) <= sliderStep / 2) {
         svg1.append("text")
           .attr("x", width / 2)
           .attr("y", height / 2)
@@ -321,50 +295,48 @@ By exploring the potential below, you can observe the expected change in the sha
           .style("font-size", "16px")
           .style("font-weight", "bold")
           .style("fill", "red")
-          .text("Symmetry breaking at θ ≈ 0.64");
+          .text("Near critical t = " + criticalTime.toFixed(4));
       }
-      // Update the slider value text
-      sliderValue.text("θ = " + a);
     }
 
     // Function to calculate the potential for Plot 1
-    function calculatePotential(x, t, beta_min, beta_max, T, N) {
-      var beta_t = beta_min + (T - t) * (beta_max - beta_min);
-      var theta = theta_fn(T - t, beta_max, beta_min);
+    function calculatePotential(x, theta, beta) {
       var exp1 = Math.exp(-0.5 * (x - theta) ** 2 / (1 - theta ** 2));
       var exp2 = Math.exp(-0.5 * (x + theta) ** 2 / (1 - theta ** 2));
       var log_term = Math.log(exp1 + exp2);
-      return beta_t * (-0.25 * x ** 2 + 2 * Math.sqrt(2 * Math.PI * (1 - theta ** 2)) - log_term);
+      return beta * (-0.25 * x ** 2 + 2 * Math.sqrt(2 * Math.PI * (1 - theta ** 2)) - log_term);
     }
 
-    // Function to draw the graph for Plot 2
-    function drawGraph2(a) {
-      // Clear the existing graph
-      svg2.selectAll("*").remove();
+    function drawGraph2() {
+      function stableBranch(samples, limit) {
+        // Join the sampled branch to the analytical bifurcation and endpoint limit.
+        return [[theta_c, 0]].concat(
+          thetaSamples.map(function(theta, i) { return [theta, samples[i]]; })
+            .filter(function(point) { return point[0] > theta_c; }),
+          [[1, limit]]
+        );
+      }
 
-      // Plot x_up
       svg2.append("path")
-        .datum(x_up)
+        .datum(stableBranch(x_up, 1))
         .attr("fill", "none")
         .attr("stroke", "blue")
         .attr("stroke-width", 2)
-        .attr("d", line);
+        .attr("d", branchLine);
 
-      // Plot x_down
       svg2.append("path")
-        .datum(x_down)
+        .datum(stableBranch(x_down, -1))
         .attr("fill", "none")
         .attr("stroke", "orange")
         .attr("stroke-width", 2)
-        .attr("d", line);
+        .attr("d", branchLine);
 
-      // Plot x_mid
       svg2.append("path")
-        .datum(x_mid)
+        .datum([[theta_c, 0], [1, 0]])
         .attr("fill", "none")
         .attr("stroke", "green")
         .attr("stroke-dasharray", "2.5")
-        .attr("d", line);
+        .attr("d", branchLine);
 
       // Add x-axis
       svg2.append("g")
@@ -380,7 +352,7 @@ By exploring the potential below, you can observe the expected change in the sha
         .attr("x", width / 2)
         .attr("y", height + margin.bottom - 10)
         .style("text-anchor", "middle")
-        .text("θ");
+        .text("θ(1 − t)");
 
       // Add y-axis label
       svg2.append("text")
@@ -390,8 +362,15 @@ By exploring the potential below, you can observe the expected change in the sha
         .style("text-anchor", "middle")
         .text("x*");
 
-      // Add quiver arrows
-      svg2.selectAll(".arrow")
+      // Keep the drift arrows inside the plotting area.
+      svg2.append("clipPath")
+        .attr("id", "ssb-drift-bounds")
+        .append("rect")
+        .attr("width", width)
+        .attr("height", height);
+      svg2.append("g")
+        .attr("clip-path", "url(#ssb-drift-bounds)")
+        .selectAll("g")
         .data(v)
         .enter()
         .append("g")
@@ -399,6 +378,8 @@ By exploring the potential below, you can observe the expected change in the sha
         .data(function(d, i) {
           var arrows = [];
           for (var j = 0; j < d.length; j++) {
+            // At theta = 1 the zero-variance VP drift is singular.
+            if (x_range[j] === 1) continue;
             var arrow = {
               x1: xScale2(x_range[j]),
               y1: yScale2(y_range[i]),
@@ -443,19 +424,15 @@ By exploring the potential below, you can observe the expected change in the sha
 
       // Plot the stable and unstable regions
       svg2.append("path")
-        .datum(theta.filter(function(d, i) {
-          return d <= theta_c;
-        }))
+        .datum([[0, 0], [theta_c, 0]])
         .attr("fill", "none")
         .attr("stroke", "green")
         .attr("stroke-width", 2.5)
-        .attr("d", line.y(function(d, i) {
-          return yScale2(x_mid[i]);
-        }));
+        .attr("d", branchLine);
 
       // Add line
       svg2.append("line")
-        .attr("class", "line")
+        .attr("class", "ssb-critical-line")
         .attr("x1", xScale2(theta_c))
         .attr("y1", yScale2(yDomain[0]))
         .attr("x2", xScale2(theta_c))
@@ -466,16 +443,16 @@ By exploring the potential below, you can observe the expected change in the sha
 
       // Add line position text
       svg2.append("text")
-        .attr("class", "line-text")
+        .attr("class", "ssb-critical-label")
         .attr("x", xScale2(theta_c) + 10)
         .attr("y", yScale2(yDomain[0]) - 2)
         .attr("fill", "black")
         .style("font-weight", "bold")
         .style("font-size", "12px")
-        .text("θ = " + theta_c.toFixed(4));
+        .text("θc = " + theta_c.toFixed(4));
 
       // Add circle and annotation for the critical area
-      var circle = svg2.append("ellipse")
+      svg2.append("ellipse")
         .attr("cx", xScale2(theta_c))
         .attr("cy", yScale2(0))
         .attr("rx", xScale2(0.05) - xScale2(0))
@@ -521,34 +498,34 @@ By exploring the potential below, you can observe the expected change in the sha
         .style("font-size", "11px")
         .text("stable");
 
-      // Update the slider value text
-      d3.select("#slider-value").text("θ = " + a.toFixed(4));
+      svg2.append("line")
+        .attr("class", "ssb-current-line")
+        .attr("y1", 0)
+        .attr("y2", height)
+        .attr("stroke", "steelblue")
+        .attr("stroke-width", 2)
+        .attr("stroke-dasharray", "3,3");
     }
 
-    // Slider event listener
-    d3.select("#a-slider").on("input", function() {
-      var value = d3.select(this).property("value");
-      drawGraph1(value);
+    function updatePlots() {
+      var t = Number(aSlider.property("value"));
+      var forwardTime = 1 - t;
+      var theta = thetaAt(forwardTime);
+      drawGraph1(t, theta, betaMin + betaDelta * forwardTime);
 
-      // move line plot 2
+      var markerPosition = xScale2(theta);
+      svg2.select(".ssb-current-line")
+        .attr("x1", markerPosition)
+        .attr("x2", markerPosition);
 
-      svg2.select(".line")
-        .attr("x1", xScale2(value))
-        .attr("x2", xScale2(value));
-      svg2.select(".line-text")
-        .attr("x", xScale(value) + 10)
-        .text("θ = " + this.value);
-      svg2.select(".slider-value")
-        .text("θ = " + this.value);
-    });
+      var stability = Math.abs(theta - theta_c) < 1e-12 ? "critical origin"
+        : (theta < theta_c ? "stable origin" : "unstable origin");
+      sliderValue.text("t = " + t.toFixed(2) + " · θ(1 − t) = " + theta.toFixed(4) + " · " + stability);
+    }
 
-
-
-
-
-    // Draw the initial graphs
-    drawGraph1(0.);
-    drawGraph2(0.);
+    drawGraph2();
+    aSlider.on("input", updatePlots);
+    updatePlots();
   });
 </script>
 

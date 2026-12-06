@@ -32,7 +32,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
     <header class="sec-head">
       <span class="sec-no">Map</span>
       <h2 id="h-map">How the work connects</h2>
-      <p class="sec-dek">Every paper, placed in its research theme and ordered within each theme by first public record. Lines join papers whose relationship is documented in the papers themselves. Hover or focus a paper for details; select it to go to its entry.</p>
+      <p class="sec-dek">Every paper, placed in its research theme and ordered within each theme by first public record. Lines join papers whose relationship is documented in the papers themselves. Hover or focus a paper for details; select it to go to its entry. <a class="map-relationships-link" href="#map-relationships">Read the map relationships</a></p>
     </header>
     <div class="pmap" data-pmap></div>
     <div class="map-foot">
@@ -46,7 +46,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
     </div>
     <details class="relations">
       <summary>The seven relationships shown on the map</summary>
-      <ol>
+      <ol id="map-relationships">
         <li><b>Measuring semantic information</b> cites <b>symmetry breaking</b> and measures when class decisions are made during generation.</li>
         <li>The <b>InfoNoise</b> article poses the training-side version of the question studied in <b>symmetry breaking</b>.</li>
         <li><b>From atoms to entropy</b> proves that the coupled objective admits a finite-support optimum. With additional decoupling assumptions, it derives a smooth square-root entropy-rate proxy that supports <b>InfoNoise</b>'s entropy-guided allocation.</li>
@@ -142,7 +142,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
         <dl class="mme">
           <div><dt>Mechanism</dt><dd>Generation passes through two phases: linear dynamics around a central fixed point, then attractor dynamics toward the data. They are separated by a loss of stability of that fixed point, and the resulting window of instability is responsible for sample diversity.</dd></div>
           <div><dt>Method</dt><dd>Because early fluctuations revert to the fixed point, sampling can start later from a Gaussian fitted to the noised data: Gaussian late initialization.</dd></div>
-          <div><dt>Evidence</dt><dd>Theoretical and empirical evidence that accurate simulation of the early dynamics contributes little to the final sample. Gaussian late initialization gives up to 3&times; FID improvement on fast samplers and increases sample diversity, for example the racial composition of generated CelebA images.</dd></div>
+          <div><dt>Evidence</dt><dd>Theoretical and empirical evidence that accurate simulation of the early dynamics contributes little to the final sample. On CelebA32, Gaussian late initialization reduced five-step DDPM FID from 40.92 to 14.79 (lower is better). In a separate CelebA64 DDIM experiment, the generated samples better matched the training set's racial composition.</dd></div>
         </dl>
       </div>
     </article>
@@ -272,7 +272,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
         <dl class="mme">
           <div><dt>Mechanism</dt><dd>Negative prompting assumes a constant guidance scale. Because the reverse process is non-stationary and state-dependent, whether a sample is heading toward unwanted content changes over time and state, and a constant scale can fail.</dd></div>
           <div><dt>Method</dt><dd>Dynamic Negative Guidance modulates the negative guidance near-optimally across time and state, estimating the posterior class probability during denoising, without additional training.</dd></div>
-          <div><dt>Evidence</dt><dd>Class removal on MNIST and CIFAR-10 with higher safety and better preservation of class balance and image quality than baselines; with Stable Diffusion, more accurate and less invasive guidance than negative prompting.</dd></div>
+          <div><dt>Evidence</dt><dd>On MNIST and CIFAR-10, DNG better preserved class balance and image quality than negative prompting and Safe Latent Diffusion at high target-class removal rates, measured by a classifier. In the small-scale Stable Diffusion 2 comparison, DNG changed images less than negative prompting when the negative prompt was unrelated, at similar levels of change for related prompts.</dd></div>
         </dl>
       </div>
     </article>

@@ -100,7 +100,7 @@ _styles: >
   </ul>
   </div>
   <li><p align="justify">The period of instability during this transition contributes to the diversity of generated samples.</p></li>
-  <li><p align="justify">We propose a Gaussian late initialization scheme that enhances model performance, resulting in up to a 3x FID improvement on fast samplers. This improvement is achieved by recognizing that the early phase does not significantly contribute to the model's performance.</p></li>
+  <li><p align="justify">We propose a Gaussian late initialization scheme that reduced five-step DDPM FID on CelebA32 from 40.92 to 14.79 (lower is better). This improvement is achieved by recognizing that the early phase does not significantly contribute to the model's performance.</p></li>
 </ul>
 <!-- <div style="align: left; text-align:center;" id="figure2">
         <img class="img-fluid  " src="{{ site.baseurl }}/assets/img/ssdm/1d-example-phase-portrait_.png" style="width: 70%;">
@@ -130,7 +130,7 @@ To illustrate spontaneous symmetry breaking in diffusion models, we begin with a
 We can now analyze how the potential \(u(x, t)\) evolves over time as we change the parameter \(\theta\). A symmetry-breaking event is marked by a notable change in the shape of the potential well. For instance, after reaching a critical value \(\theta_c\), the potential splits, indicating a shift in the dynamics. Prior to the critical point, the system exhibits mean-reversion towards a stable fixed-point located at the origin \(x=0\)
 (See the figure below on the right, indicated by the <span style="color: green; font-weight: bold;">green</span> line.). However, once the symmetry breaking occurs, this stable point becomes unstable (dashed <span style="color: green;">green</span> line.), giving rise to the emergence of two new stable points (shown in <span style="color: blue; font-weight: bold;">blue</span> and <span style="color: orange; font-weight: bold;">orange</span>). These points act as attractors, guiding the system towards the data manifold.
 
-By exploring the potential below, you can observe the expected change in the shape of the potential well at the critical value \(\theta_c\), as described theoretically in our paper. In the left graph, you can manipulate the potential well, while the right graph shows the corresponding solution for \(x\). The vertical <span style="color: brown; font-weight: bold;">brown</span> dashed line represents the position of the parameter \(\theta_c\). The picture on the right depicts a pitchfork bifurcation, which captures a qualitative change in the behavior of the dynamical system as a parameter is varied, in this case \(\theta\).<p style="color: blue !important; font-weight: bold;">Experience symmetry breaking in diffusion models! Play with the potential and witness the magic!</p>
+By exploring the potential below, you can observe the expected change in the shape of the potential well at the critical value \(\theta_c\), as described theoretically in our paper. In the left graph, you can manipulate the potential well, while the right graph shows the corresponding solution for \(x\). The vertical <span style="color: brown; font-weight: bold;">brown</span> dashed line represents the position of the parameter \(\theta_c\). The picture on the right depicts a pitchfork bifurcation, which captures a qualitative change in the behavior of the dynamical system as a parameter is varied, in this case \(\theta\).<p style="color: blue !important; font-weight: bold;">Move the slider to see when the central fixed point loses stability.</p>
 
 
 </p>
@@ -561,8 +561,7 @@ In practice, we can initiate the diffusion process just before the critical time
 ###  The Striking Performance Boost
 
 <p align="justify">
-The performance boost is striking in some datasets, with a 2x increase in CelebA 32 for 10 denoising steps and a 3x increase for 5 denoising
-steps. As evidenced by the results showcased in Figure 3.
+On CelebA32, Gaussian late initialization reduced DDPM FID from 26.79 to 11.05 with ten denoising steps and from 40.92 to 14.79 with five steps (Table 1a in the paper). Lower FID is better.
 </p>
 <div id="figure3" style="text-align: center;">
     <img class="img-fluid" src="{{ site.baseurl }}/assets/img/ssdm/ddpm_results.PNG" style="width: 100%;">

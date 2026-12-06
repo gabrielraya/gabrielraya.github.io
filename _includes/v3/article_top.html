@@ -25,13 +25,17 @@
       {% endif %}
     </header>
     {% if include.teaser and page.image and page.image.size > 0 %}
-    <figure class="v3-teaser">
+    <figure class="v3-teaser{% if include.demo %} v3-teaser-interactive{% endif %}"{% if include.demo %} id="figure1"{% endif %}>
       {% if page.teaser_title %}<div class="v3-teaser-title paper-teaser-title">{{ page.teaser_title | markdownify }}</div>{% endif %}
+      {% if include.demo %}
+        {% include v3/article_animation.html animation=include.demo %}
+      {% else %}
       <div class="frame">
         <div id="figure1" class="paper-teaser-stack {% if page.image.size >= 3 %}paper-teaser-grid{% endif %}">
           {% for img in page.image %}{% if img.location %}<img class="img-fluid d-block w-100" src="{{ img.location | relative_url }}" alt="Teaser">{% endif %}{% endfor %}
         </div>
       </div>
+      {% endif %}
       {% if page.teaser_caption %}<figcaption class="figure-caption paper-teaser-caption">{{ page.teaser_caption }}</figcaption>{% endif %}
     </figure>
     {% endif %}

@@ -297,7 +297,7 @@ _styles: >
   The object we want is therefore not the middle of a coordinate. It is the part of the corruption path where noisy observations actually reduce uncertainty about the clean sample. That is the point of <span class="method">InfoNoise</span>: turn the vague intuition that “some intermediate region matters” into a data-dependent target for training allocation.
 </p>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">The schedule is not what the optimizer sees</h2>
+<h2 id="the-schedule-is-not-what-the-optimizer-sees">The schedule is not what the optimizer sees</h2>
 
 <p align="justify">
   A diffusion model is trained on many denoising problems. At one noise level, the model may only need to restore fine detail. At another, it may need to infer coarse structure. At very high noise, the observation may contain almost no usable information about the clean sample. The schedule decides how often these problems appear during training, but that is only part of the story.
@@ -350,7 +350,7 @@ _styles: >
   Noise schedules are usually drawn as curves, but during training they behave more like a budget. They help decide which denoising problems receive updates. The question is where that budget should go.
 </div>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">Allocation needs a target</h2>
+<h2 id="allocation-needs-a-target">Allocation needs a target</h2>
 
 <p align="justify">
   Once we look at schedules this way, the next question is unavoidable. If training effort can be moved around the path, what should it be moved toward?
@@ -424,7 +424,7 @@ _styles: >
   The MMSE tells us how much uncertainty remains. The entropy rate tells us where uncertainty is being resolved. That distinction is the reason this profile is useful as an allocation target: it does not simply chase large errors; it identifies where the denoising problem is changing.
 </p>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">The decision window</h2>
+<h2 id="the-decision-window">The decision window</h2>
 
 <figure class="text-center my-4" style="max-width: 920px; margin-left: auto; margin-right: auto;">
   <img src="{{ site.baseurl }}/assets/img/infonoise/overview.png"
@@ -469,7 +469,7 @@ _styles: >
   This also connects to our earlier work on <a href="{{ '/blog/2023/symmetry-breaking-diffusion-models/' | relative_url }}">spontaneous symmetry breaking in diffusion models</a>. In generation, structure is not recovered uniformly along the reverse trajectory. There are regimes where samples remain ambiguous, and regimes where they commit. Here we ask the training-side version of the same question: if the denoising problem changes unevenly along the path, why should training effort be inherited from a fixed schedule?
 </p>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">A schedule sweep is allocation search</h2>
+<h2 id="a-schedule-sweep-is-allocation-search">A schedule sweep is allocation search</h2>
 
 <p align="justify">
   The DNA experiment makes the allocation view concrete. We keep the objective, weighting, prediction parameterization, model, optimizer, sampler, and evaluation protocol fixed. The only change is \(P_{\mathrm{mean}}\), the location parameter of the EDM log-normal training distribution. Moving this parameter shifts training effort along \(\log\sigma\).
@@ -491,7 +491,7 @@ _styles: >
   This is the practical motivation. If the useful region were known in advance, we could tune a fixed schedule to place mass there. But in a new representation or modality, that region is often exactly what we do not know. A fixed schedule guesses once. A sweep guesses repeatedly. <span class="method">InfoNoise</span> uses a signal measured during training to update the guess.
 </p>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">InfoNoise only moves the sampler</h2>
+<h2 id="infonoise-only-moves-the-sampler">InfoNoise only moves the sampler</h2>
 
 <p align="justify">
   <span class="method">InfoNoise</span> is deliberately narrow. It does not change the architecture, objective, loss weighting, prediction parameterization, optimizer, EMA, augmentations, inference sampler, or evaluation budget. It changes only the distribution from which training noise levels are sampled.
@@ -544,7 +544,7 @@ _styles: >
   This is the first step toward adaptive schedule design in the training sense. The schedule is no longer chosen once, before the distribution of denoising difficulty is known. It is adjusted using a data-dependent signal from the current training run.
 </p>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">What changes in practice</h2>
+<h2 id="what-changes-in-practice">What changes in practice</h2>
 
 <p align="justify">
   The empirical pattern is intentionally asymmetric. In standard image regimes, fixed schedules have already been tuned extensively. There, <span class="method">InfoNoise</span> mostly recovers a similar allocation and matches strong baselines. That is not a failure of adaptivity; it is what should happen when the inherited allocation is already good.
@@ -599,7 +599,7 @@ _styles: >
   </figcaption>
 </figure>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">What this does not solve</h2>
+<h2 id="what-this-does-not-solve">What this does not solve</h2>
 
 <p align="justify">
   <span class="method">InfoNoise</span> is not a complete theory of diffusion schedules. It adapts the training noise distribution, not the whole training system. The loss weight, prediction parameterization, architecture, optimizer, sampler, guidance mechanism, and endpoint choices still matter. Training allocation and inference discretization are related, but they are not the same problem.
@@ -613,7 +613,7 @@ _styles: >
   The point is therefore not that schedule design disappears. The point is that one expensive part of schedule design can be made explicit and data-adaptive. Instead of repeatedly sweeping a schedule family to find where effort should go, we can estimate where uncertainty is being resolved and allocate training there.
 </p>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">How to think about schedules after this</h2>
+<h2 id="how-to-think-about-schedules-after-this">How to think about schedules after this</h2>
 
 <p align="justify">
   The allocation view changes the checklist. When a schedule works or fails, ask:
@@ -637,7 +637,7 @@ _styles: >
   <span class="method">InfoNoise</span> replaces that guess with a measured target: the rate at which noisy observations reduce uncertainty about the clean sample. That is the practical shift. Noise-schedule design becomes less about choosing a named curve, and more about asking where the current data actually become informative.
 </p>
 
-<h2 style="color: #363535 !important; font-size: 32px !important; font-family: Arial, sans-serif !important;">Further reading</h2>
+<h2 id="further-reading">Further reading</h2>
 
 <ul>
   <li><a href="https://arxiv.org/abs/2602.18647" target="_blank" rel="noopener">InfoNoise paper</a></li>

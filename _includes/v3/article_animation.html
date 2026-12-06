@@ -1,0 +1,31 @@
+{% assign animation = include.animation %}
+{% assign first_dataset = animation.datasets | first %}
+<div class="v3-animation" data-article-animation data-fps="{{ animation.fps }}" data-frames="{{ animation.frames }}">
+  <video muted playsinline preload="none" width="1092" height="492"
+    poster="{{ animation.directory | append: first_dataset.id | append: '-first-frame.png' | relative_url }}"
+    aria-label="{{ first_dataset.label | escape }} forward noising and conditional entropy"></video>
+  <div class="v3-animation-controls" data-animation-controls hidden>
+    <label class="v3-dataset">Dataset
+      <select data-dataset>
+        {% for dataset in animation.datasets %}
+        <option data-video="{{ animation.directory | append: dataset.id | append: '-frames.mp4' | relative_url }}"
+          data-poster="{{ animation.directory | append: dataset.id | append: '-first-frame.png' | relative_url }}">{{ dataset.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button type="button" class="v3-btn" data-animation-play>Play</button>
+    <label class="v3-animation-scrub">Frame
+      <input type="range" min="1" max="{{ animation.frames }}" value="1" step="1" data-animation-frame>
+      <span data-frame-count aria-hidden="true">1 / {{ animation.frames }}</span>
+    </label>
+  </div>
+  <p class="v3-animation-status" role="status" hidden></p>
+  <details class="v3-animation-originals">
+    <summary>Original animations</summary>
+    <ul>
+      {% for dataset in animation.datasets %}
+      <li><a href="{{ animation.directory | append: dataset.original | relative_url }}">{{ dataset.label }} GIF</a></li>
+      {% endfor %}
+    </ul>
+  </details>
+</div>

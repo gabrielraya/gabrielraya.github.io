@@ -5,10 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 
-<title>{% if site.title == blank %}
-  {{ site.title }}{% else %}{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}
-  {% endif %}{% if page.title and page.url != "/" %} | {{ page.title }}{% endif %}
-</title>
+{% include page-seo.html %}
 <meta name="author" content="{{ site.first_name }} {{ site.middle_name }} {{ site.last_name }}" />
 <meta name="description" content="{{ site.description }}">
 
@@ -18,15 +15,6 @@
 <meta name="description" content="{{ page.description }}">
 {% endif %}
 
-<!-- Open Graph -->
-{% if site.serve_og_meta %}
-<meta property="og:site_name" content="{{ site.first_name }} {{ site.last_name }}" />
-<meta property="og:type" content="website" />
-<meta property="og:title" content="{% if site.title == blank %}{{ site.first_name }} {{ site.last_name }}{% else %}{{ site.title }}{% endif %}{% if page.title and page.url != '/' %} | {{ page.title }}{% endif %}" />
-<meta property="og:url" content="{{ page.url | prepend: site.baseurl | prepend: site.url }}" />
-<meta property="og:description" content="{% if page.description %}{{ page.description | strip_html | strip }}{% else %}{{ site.description }}{% endif %}" />
-{% assign og_img = page.og_image | default: site.og_image %}{% if og_img contains '://' %}<meta property="og:image" content="{{ og_img }}" />{% elsif og_img != blank %}<meta property="og:image" content="{{ og_img | prepend: site.url | prepend: site.baseurl }}" />{% endif %}
-{% endif %}
 
 <!-- Bootstrap & MDB -->
 <link href="https://stackpath.bootstrapcdn.com/bootstrap/{{ site.bootstrap.version }}/css/bootstrap.min.css" rel="stylesheet" integrity="{{ site.bootstrap.integrity.css }}" crossorigin="anonymous">
@@ -51,7 +39,6 @@
 <link rel="stylesheet" href="{{ '/assets/css/main.css' | relative_url }}">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="{{ '/assets/v3/chrome.css' | relative_url }}">
-<link rel="canonical" href="{{ page.url | replace:'index.html','' | absolute_url }}">
 
 
 <!-- JQuery -->

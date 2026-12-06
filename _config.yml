@@ -2,7 +2,7 @@
 # Site settings
 # -----------------------------------------------------------------------------
 
-title: blank # the website title (if blank, full name will be used instead)
+title: Gabriel Raya
 first_name: Gabriel
 middle_name:
 last_name: Raya
@@ -16,7 +16,7 @@ keywords: Gabriel Raya, diffusion models, generative models, score-based generat
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
 icon: 🤖  # the emoji used as the favicon (alternatively, provide image name in /assets/img/)
 
-url: https://gabrielraya.github.io  # the base hostname & protocol for your site (change if using custom domain)
+url: https://www.gabrielraya.com
 baseurl:  # the subpath of your site, e.g. /blog/
 last_updated: true # set to true if you want to display last updated in the footer
 disable_disk_cache: true # avoid Windows permission issues with .jekyll-cache during local builds
@@ -49,7 +49,7 @@ max_width: 960px
 # -----------------------------------------------------------------------------
 # Display links to the page with a preview object on social media.
 serve_og_meta: true # Include Open Graph meta tags in the HTML head
-og_image: https://gabrielraya.github.io/assets/img/prof_pic.jpg # Site-wide OG image (use 1200x630 for best results; replace with og-preview.png when you have one)
+og_image: /assets/img/prof_pic.jpg # Site-wide OG image (use 1200x630 for best results; replace with og-preview.png when you have one)
 
 # -----------------------------------------------------------------------------
 # Social integration

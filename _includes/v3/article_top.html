@@ -1,0 +1,39 @@
+{%- assign w = site.data.writing[page.url] -%}
+<div class="v3-top dark field t-{{ w.theme | default: 'tutorial' }}">
+  <div class="wrap">
+    <header class="v3-head">
+      <div class="crumbs label"><a href="{{ '/blog/' | relative_url }}">Writing</a> / {% if w.type == "tutorial" %}Tutorial{% else %}Article{% endif %}</div>
+      {% if w.theme_label %}<div class="v3-theme">{{ w.theme_label }}{% if w.kind_label %} &middot; {{ w.kind_label }}{% endif %}</div>{% endif %}
+      <h1>{% if page.title_line1 and page.title_line2 %}{{ page.title_line1 }}<br>{{ page.title_line2 }}{% elsif page.method_name and page.title_after %}<span class="method">{{ page.method_name }}</span>: {{ page.title_after }}{% else %}{{ page.title }}{% endif %}</h1>
+      {% if include.dek and page.description %}<p class="dek">{{ page.description }}</p>{% endif %}
+      {% if include.authors %}
+      <div class="v3-byline">
+        <ul class="v3-authors" aria-label="Authors">
+          {% for author in page.authors %}
+          {%- if page.affiliations and author.affil -%}{%- assign ai = author.affil | minus: 1 -%}{%- assign affil = page.affiliations[ai] -%}{%- else -%}{%- assign affil = author.affiliations.name -%}{%- endif %}
+          <li><div class="n">{% if author.url %}<a href="{{ author.url }}">{{ author.name }}</a>{% else %}{{ author.name }}{% endif %}</div><div class="f">{{ affil }}</div></li>
+          {% endfor %}
+        </ul>
+        <div class="v3-actions">
+          <div class="meta">{{ page.date | date: '%-d %b %Y' }}</div>
+          {% if page.pdf and page.pdf[0].location %}{% assign pdf_url = page.pdf[0].location %}<a class="v3-btn" href="{% if pdf_url contains '://' %}{{ pdf_url }}{% else %}{{ pdf_url | relative_url }}{% endif %}" target="_blank" rel="noopener">Paper (PDF) <span class="k">&#8599;</span></a>{% endif %}
+          {% if page.arxiv %}<a class="v3-btn" href="{{ page.arxiv }}" target="_blank" rel="noopener">Paper (arXiv) <span class="k">&#8599;</span></a>{% endif %}
+          {% if page.colab %}<a class="v3-btn" href="{{ page.colab }}" target="_blank" rel="noopener">Colab Demo <span class="k">&#8599;</span></a>{% endif %}
+          {% if page.github %}<a class="v3-btn" href="{{ page.github }}" target="_blank" rel="noopener">Code <span class="k">&#8599;</span></a>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </header>
+    {% if include.teaser and page.image and page.image.size > 0 %}
+    <figure class="v3-teaser">
+      {% if page.teaser_title %}<div class="v3-teaser-title paper-teaser-title">{{ page.teaser_title | markdownify }}</div>{% endif %}
+      <div class="frame">
+        <div id="figure1" class="paper-teaser-stack {% if page.image.size >= 3 %}paper-teaser-grid{% endif %}">
+          {% for img in page.image %}{% if img.location %}<img class="img-fluid d-block w-100" src="{{ img.location | relative_url }}" alt="Teaser">{% endif %}{% endfor %}
+        </div>
+      </div>
+      {% if page.teaser_caption %}<figcaption class="figure-caption paper-teaser-caption">{{ page.teaser_caption }}</figcaption>{% endif %}
+    </figure>
+    {% endif %}
+  </div>
+</div>

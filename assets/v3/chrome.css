@@ -1,0 +1,131 @@
+/* V3 site chrome (header, footer, article title band) for pages that keep the
+   al-folio / Bootstrap / Distill stack for their body: articles, tutorials and
+   secondary pages. Values mirror v3.css. Article bodies are not restyled here. */
+
+:root {
+  --night: #0a0c27;
+  --night-2: #0e1134;
+  --night-3: #151a47;
+  --night-line: rgba(160, 172, 255, 0.16);
+  --night-ink: #eceeff;
+  --night-ink-2: #bcc1e4;
+  --night-ink-3: #8a90bf;
+  --ink: #0f1230;
+  --spectrum: linear-gradient(90deg, #3ddbd9 0%, #4589ff 36%, #a56eff 68%, #ff7eb6 100%);
+  --sans: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --max: 1312px;
+  --gutter: 32px;
+  --header: 56px;
+  --t-glow: #c6c9e0;
+}
+.t-dynamics { --t-glow: #3ddbd9; }
+.t-memory   { --t-glow: #78a9ff; }
+.t-training { --t-glow: #be95ff; }
+.t-guidance { --t-glow: #ff7eb6; }
+.t-tutorial { --t-glow: #c6c9e0; }
+
+body.v3-chrome { padding: 0; margin: 0; font-family: var(--sans); }
+html { scroll-padding-top: calc(var(--header) + 16px); }
+
+.v3-chrome .wrap { max-width: var(--max); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.v3-chrome .label { font-family: var(--mono); font-size: 11.5px; line-height: 1.4; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 400; }
+.skip-link { position: absolute; left: -9999px; }
+.skip-link:focus { left: 12px; top: 12px; z-index: 50; background: var(--night); color: #fff; padding: 8px 12px; }
+
+/* Surfaces */
+.v3-chrome .dark { background: var(--night-2); color: var(--night-ink); }
+.v3-chrome .field {
+  position: relative;
+  background:
+    radial-gradient(48% 70% at 84% 34%, rgba(69, 137, 255, 0.26), transparent 70%),
+    radial-gradient(34% 52% at 97% 88%, rgba(165, 110, 255, 0.22), transparent 70%),
+    radial-gradient(26% 40% at 66% 4%, rgba(61, 219, 217, 0.13), transparent 70%),
+    linear-gradient(180deg, var(--night) 0%, var(--night-2) 100%);
+}
+.v3-chrome .field::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: radial-gradient(rgba(200, 210, 255, 0.11) 1px, transparent 1.3px);
+  background-size: 24px 24px;
+  -webkit-mask-image: linear-gradient(100deg, transparent 35%, #000 75%);
+  mask-image: linear-gradient(100deg, transparent 35%, #000 75%);
+}
+.v3-chrome .field > * { position: relative; }
+
+/* Header */
+.v3-chrome .site-header { position: sticky; top: 0; z-index: 1030; background: rgba(10, 12, 39, 0.86); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border-bottom: 1px solid var(--night-line); color: var(--night-ink); font-family: var(--sans); line-height: 1.6; }
+.v3-chrome .site-header .wrap { height: var(--header); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.v3-chrome .site-header a { text-decoration: none; }
+.v3-chrome .wordmark { color: var(--night-ink); font-weight: 500; font-size: 15.5px; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 10px; }
+.v3-chrome .wordmark::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: conic-gradient(from 200deg, #3ddbd9, #4589ff, #a56eff, #ff7eb6, #3ddbd9); box-shadow: 0 0 12px rgba(120, 169, 255, 0.55); }
+.v3-chrome .wordmark:hover { color: #fff; }
+.v3-chrome .site-nav { display: flex; gap: 28px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; }
+.v3-chrome .site-nav a { color: var(--night-ink-2); padding: 18px 0 16px; border-bottom: 2px solid transparent; }
+.v3-chrome .site-nav a:hover { color: #fff; }
+.v3-chrome .site-nav a[aria-current] { color: #fff; border-image: var(--spectrum) 1; border-bottom: 2px solid; }
+
+/* Footer */
+.v3-chrome .site-footer { background: var(--night); color: var(--night-ink-3); position: relative; }
+body.v3-chrome footer.site-footer span { color: var(--night-ink-3) !important; }
+.v3-chrome .site-footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 1px; background: var(--spectrum); opacity: 0.7; }
+.v3-chrome .site-footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; padding-top: 40px; padding-bottom: 44px; font-family: var(--mono); font-size: 12px; letter-spacing: 0.04em; }
+.v3-chrome .site-footer a { color: var(--night-ink); }
+
+/* Article title band */
+.v3-top { padding: 0 0 56px; margin-bottom: 40px; font-family: var(--sans); }
+.v3-top .wrap { max-width: 1180px; }
+.v3-head { padding: 56px 0 32px; }
+.v3-head .crumbs { color: var(--night-ink-3); margin-bottom: 20px; }
+.v3-head .crumbs a { color: var(--night-ink-2); text-decoration: none; }
+.v3-head .crumbs a:hover { color: #fff; }
+.v3-theme { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t-glow); margin-bottom: 18px; }
+.v3-theme::before { content: ""; width: 8px; height: 8px; background: var(--t-glow); }
+.v3-top .v3-head h1 { font-family: var(--sans); font-weight: 300; font-size: clamp(36px, 4.4vw, 62px); line-height: 1.02; letter-spacing: -0.04em; margin: 0 0 22px; max-width: 18em; color: #fff !important; text-align: left; }
+.v3-top .v3-head h1 .method { font-variant: small-caps; }
+.v3-top .dek { font-size: 20px; line-height: 1.5; color: var(--night-ink-2); max-width: 34em; margin: 0 0 30px; }
+.v3-byline { border-top: 1px solid var(--night-line); padding-top: 16px; display: grid; grid-template-columns: minmax(0, 1fr) 240px; column-gap: 48px; }
+.v3-authors { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 22px; }
+.v3-authors .n { font-size: 14.5px; font-weight: 500; line-height: 1.3; color: var(--night-ink); }
+.v3-authors .n a { color: var(--night-ink); text-decoration: underline; text-decoration-color: rgba(188, 193, 228, 0.4); text-underline-offset: 3px; }
+.v3-authors .n a:hover { color: #a6c8ff; }
+.v3-authors .f { font-size: 12.5px; color: var(--night-ink-3); line-height: 1.35; margin-top: 2px; }
+.v3-actions { display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.v3-actions .meta { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--night-ink-3); margin-bottom: 4px; }
+.v3-btn { display: inline-flex; align-items: baseline; justify-content: space-between; gap: 10px; text-decoration: none !important; border: 1px solid rgba(200, 208, 255, 0.45); padding: 8px 12px; color: var(--night-ink) !important; background: transparent; font-size: 14px; }
+.v3-btn:hover { background: #fff; color: var(--ink) !important; }
+.v3-btn .k { font-family: var(--mono); font-size: 11.5px; color: var(--night-ink-3); }
+
+.v3-teaser { margin: 8px 0 0; }
+.v3-teaser .frame { background: #fff; padding: 22px; border: 1px solid var(--night-line); box-shadow: 0 40px 80px -50px rgba(69, 137, 255, 0.6); }
+.v3-teaser .paper-teaser-stack { margin-left: auto; margin-right: auto; }
+.v3-top .v3-teaser-title, .v3-top .v3-teaser-title * { color: #fff; }
+.v3-top .v3-teaser-title { font-size: 19px; font-weight: 400; margin-bottom: 14px; }
+.v3-top .v3-teaser-title p { margin: 0; text-align: left !important; }
+.v3-top .v3-teaser-title strong { font-weight: 500; }
+.v3-top .v3-teaser figcaption.figure-caption { color: var(--night-ink-2); font-size: 14.5px; line-height: 1.58; text-align: left; margin-top: 14px; max-width: 64em; }
+
+/* Distill byline sits on the light page below the band */
+.v3-chrome d-byline { margin-top: 0; }
+
+@media (max-width: 900px) {
+  .v3-byline { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .v3-actions { flex-direction: row; flex-wrap: wrap; }
+  .v3-actions .meta { width: 100%; }
+}
+
+@media (max-width: 760px) {
+  :root { --gutter: 20px; }
+  .v3-chrome .site-header .wrap { height: auto; padding-top: 12px; padding-bottom: 0; flex-direction: column; align-items: flex-start; gap: 2px; }
+  .v3-chrome .site-nav { gap: 20px; font-size: 11.5px; }
+  .v3-chrome .site-nav a { padding: 8px 0 10px; }
+  .v3-head { padding-top: 32px; }
+  .v3-top { padding-bottom: 32px; }
+  .v3-top .dek { font-size: 18px; }
+  .v3-authors { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v3-teaser .frame { padding: 10px; margin: 0 calc(-1 * var(--gutter)); border-left: 0; border-right: 0; }
+}
+
+@media print {
+  .v3-chrome .site-header, .v3-chrome .site-footer { display: none; }
+  .v3-chrome .dark, .v3-chrome .field { background: #fff !important; color: #000; }
+}

@@ -3,7 +3,7 @@ layout: v3
 permalink: /publications/
 title: publications
 description:
-years: [2026, 2025, 2024, 2021, 2020]
+years: [2026, 2025, 2024, 2023, 2021, 2020]
 nav: true
 ---
 

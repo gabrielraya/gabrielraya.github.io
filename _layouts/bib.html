@@ -29,10 +29,12 @@
     </div>
     <div class="v">
       {% if entry.abbr %}{% if site.data.venues[entry.abbr] %}<a class="venue" href="{{site.data.venues[entry.abbr].url}}" target="_blank">{{entry.abbr}}</a>{% else %}<span class="venue">{{entry.abbr}}</span>{% endif %}{% endif %}
-      {% if entry.type == "article" %}<i>{{entry.journal}}</i>{% elsif entry.type == "inproceedings" %}<i>In {{entry.booktitle}}</i>{% endif %}
+      {% if entry.type == "article" %}<i>{{entry.journal}}</i>{% elsif entry.type == "inproceedings" %}<i>In {{entry.booktitle}}</i>{% elsif entry.type == "mastersthesis" %}<i>MSc thesis, {{entry.school}}</i>{% endif %}
       {% if entry.year %}{{entry.year}}{% endif %}
     </div>
   {% endif %}
+
+  {% if entry.note %}<div class="v">{{ entry.note }}</div>{% endif %}
 
   <ul class="links">
     {% if entry.arxiv %}<li><a class="ext" href="https://arxiv.org/abs/{{ entry.arxiv }}" target="_blank">arXiv</a></li>{% endif %}

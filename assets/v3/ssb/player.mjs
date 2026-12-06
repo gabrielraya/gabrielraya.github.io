@@ -3,7 +3,7 @@ import {
   pathsForSeed, potential, thetaCritical,
 } from './model.mjs';
 
-const $ = id => document.getElementById(id);
+const $ = id => document.getElementById('ssb-' + id);
 const timeline = $('time');
 const play = $('play');
 const follow = $('follow');
@@ -299,7 +299,7 @@ follow.addEventListener('change', () => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && running) pause(); });
 new IntersectionObserver(([entry]) => { if (!entry.isIntersecting && running) pause(); })
-  .observe(document.querySelector('.experiment'));
+  .observe(document.querySelector('.ssb-experiment'));
 const resize = new ResizeObserver(render);
 resize.observe(landscape);
 resize.observe(pathsCanvas);

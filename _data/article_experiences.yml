@@ -17,3 +17,7 @@
       - id: imagenet
         label: ImageNet
         original: entropy_evolution_imagenet.gif
+
+"/blog/2023/symmetry-breaking-diffusion-models/":
+  teaser_in_body: true
+  ssb_simulation: true

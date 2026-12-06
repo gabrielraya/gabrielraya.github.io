@@ -11,6 +11,10 @@
     <link rel="stylesheet" href="{{ '/assets/v3/article.css' | relative_url }}">
     <script defer src="{{ '/assets/v3/article.js' | relative_url }}"></script>
     {% endif %}
+    {% if article_experience.ssb_simulation %}
+    <link rel="stylesheet" href="{{ '/assets/v3/ssb/style.css' | relative_url }}">
+    <script type="module" src="{{ '/assets/v3/ssb/player.mjs' | relative_url }}"></script>
+    {% endif %}
     <!-- Distill js -->
     <script src="{{ '/assets/js/distillpub/template.v2.js' | relative_url }}"></script>
     <script src="{{ '/assets/js/distillpub/transforms.v2.js' | relative_url }}"></script>
@@ -102,7 +106,9 @@
 
     <div class="post distill" id="content">
 
-      {% include v3/article_top.html dek=true authors=true teaser=true demo=article_experience.animation %}
+      {% assign header_teaser = true %}
+      {% if article_experience.teaser_in_body %}{% assign header_teaser = false %}{% endif %}
+      {% include v3/article_top.html dek=true authors=true teaser=header_teaser demo=article_experience.animation %}
 
       {% if article_experience %}
       <div class="v3-reading" data-article-reading>

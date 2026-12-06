@@ -1,0 +1,54 @@
+<section class="ssb-experiment" aria-labelledby="when-one-well-becomes-two">
+  <div class="transport">
+    <button id="ssb-play" class="play" type="button">Play</button>
+    <div class="timeline">
+      <div class="timeline-label"><label for="ssb-time">Reverse time</label><output id="ssb-clock" for="ssb-time" aria-live="off"></output></div>
+      <div class="slider"><input id="ssb-time" type="range" min="0" value="0" step="1" aria-describedby="ssb-range-help"><span id="ssb-critical-tick" aria-hidden="true"></span></div>
+      <div id="ssb-range-help" class="range-help"><span>Noise</span><span>Near data</span></div>
+    </div>
+    <button id="ssb-jump" type="button">Jump to critical</button>
+  </div>
+
+  <div class="plots">
+    <figure>
+      <div class="figure-head"><h3>Potential</h3><span>U(x, t) − U(0, t)</span></div>
+      <canvas id="ssb-potential" role="img" aria-label="Instantaneous reverse-drift potential, with particle positions shown on a separate row below the curve." aria-describedby="ssb-potential-note"></canvas>
+      <figcaption id="ssb-potential-note">Dots show particle positions on the x-axis. The plot rescales as the ensemble evolves.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="figure-head"><h3>Sample paths</h3><span>Stochastic reverse VP</span></div>
+      <canvas id="ssb-trajectories" role="img" aria-label="Simulated paths in reverse time. Smooth solid branches mark stable instantaneous drift equilibria, a dashed branch marks the unstable origin, and a vertical line marks the critical time." aria-describedby="ssb-path-note"></canvas>
+      <figcaption id="ssb-path-note" class="legend">
+        <span><i class="swatch samples"></i> Sample paths</span>
+        <span><i class="swatch stable"></i> Stable equilibria</span>
+        <span><i class="swatch unstable"></i> Unstable origin</span>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="observation">
+    <div class="curvature">
+      <span class="eyebrow">CURVATURE AT x = 0</span>
+      <output id="ssb-curvature" aria-live="off"></output>
+    </div>
+    <div class="interpretation">
+      <h3 id="ssb-regime"></h3>
+      <p id="ssb-explanation"></p>
+    </div>
+  </div>
+
+  <div class="options">
+    <form id="ssb-seed-form">
+      <label for="ssb-seed">Seed</label>
+      <input id="ssb-seed" name="seed" type="number" min="0" max="4294967295" step="1" value="43" required>
+      <button type="submit">Reset</button>
+      <button type="button" id="ssb-new-seed">New seed</button>
+    </form>
+    <div class="follow"><label for="ssb-follow">Follow a path</label><select id="ssb-follow"><option value="-1">All paths</option></select><output id="ssb-position" for="ssb-follow" aria-live="off"></output></div>
+  </div>
+  <span class="sr-only" id="ssb-announcement" role="status"></span>
+  <noscript><p class="noscript">JavaScript is required to run the stochastic simulation.</p></noscript>
+</section>
+
+<p class="ssb-model-note">The critical signal coefficient is θ<sub>c</sub> = √(√2 − 1) ≈ 0.6436. The vertical marker shows when the chosen VP schedule reaches it, at reverse time t<sub>c</sub> ≈ 0.7074. The ensemble starts from the exact finite-time noisy mixture. Playback stops at t = 0.9999, before the two Gaussians collapse to point masses.</p>

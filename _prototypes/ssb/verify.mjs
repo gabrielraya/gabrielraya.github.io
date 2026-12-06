@@ -4,7 +4,7 @@ import {
   advance, coefficients, criticalTime, curvature, drift, endTime, frameTimes,
   initialSample, intervalGrid, modelAt, pathsForSeed, positiveRoot, potential,
   randomStream, score, stepSize, thetaCritical,
-} from './model.mjs';
+} from '../../assets/v3/ssb/model.mjs';
 
 function close(actual, expected, tolerance) {
   assert.ok(Math.abs(actual - expected) <= tolerance, actual + ' vs ' + expected);

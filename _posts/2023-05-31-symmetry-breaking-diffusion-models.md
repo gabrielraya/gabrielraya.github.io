@@ -134,7 +134,7 @@ _styles: >
   </ul>
   </div>
   <li><p align="justify">The period of instability during this transition contributes to the diversity of generated samples.</p></li>
-  <li><p align="justify">We propose a Gaussian late initialization scheme that reduced five-step DDPM FID on CelebA32 from 40.92 to 14.79 (lower is better). This improvement is achieved by recognizing that the early phase does not significantly contribute to the model's performance.</p></li>
+  <li><p align="justify">We propose Gaussian late initialization, which reduces FID by nearly a factor of three on CelebA32 with five-step DDPM sampling (40.92 to 14.79). This follows from the early dynamics, where fluctuations are pulled back toward a central fixed point and need not be accurately simulated.</p></li>
 </ul>
 <!-- <div style="align: left; text-align:center;" id="figure2">
         <img class="img-fluid  " src="{{ site.baseurl }}/assets/img/ssdm/1d-example-phase-portrait_.png" style="width: 70%;">

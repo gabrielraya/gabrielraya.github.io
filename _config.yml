@@ -14,7 +14,6 @@ description: Gabriel Raya — researcher studying generative models as noise-to-
 keywords: Gabriel Raya, diffusion models, generative models, score-based generative modeling, probabilistic machine learning, statistical physics, information theory, efficient sampling, controllable generation
 
 lang: en # the language of your site (for example: en, fr, cn, ru, etc.)
-icon: favicon.png  # V3 GR monogram; HTML also serves SVG/ICO/apple-touch via _includes/favicon.html
 
 url: https://www.gabrielraya.com
 baseurl:  # the subpath of your site, e.g. /blog/

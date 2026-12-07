@@ -1,0 +1,79 @@
+/* Scoped styles for the SSB player embedded in a V3 paper. */
+.v3-reading d-article > .ssb-experiment { grid-column: wide; margin: 0; }
+.ssb-experiment#container, .ssb-experiment #plot1, .ssb-experiment #plot2 { scroll-margin-top: 120px; }
+.ssb-experiment {
+  min-width: 0;
+  color-scheme: dark;
+  color: #eff0ff;
+  --panel: #111538;
+  --plot: #0c102e;
+  --ink: #eff0ff;
+  --global-text-color: var(--ink);
+  --subtle: #bac1e2;
+  --line: #333a62;
+  --violet: #c9a8ff;
+  --blue: #a6cfff;
+  --mono: "Geist Mono", ui-monospace, Consolas, monospace;
+  font: 16px/1.5 "Geist", system-ui, sans-serif;
+}
+.ssb-experiment, .ssb-experiment * { box-sizing: border-box; }
+.ssb-experiment { border: 1px solid var(--line); border-top: 2px solid #a68afc; background: var(--panel); border-radius: 13px; overflow: hidden; box-shadow: 0 28px 55px #03041d65; }
+.ssb-experiment .transport { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 20px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.ssb-experiment button, .ssb-experiment select, .ssb-experiment input { font: inherit; color: var(--ink); }
+.ssb-experiment button, .ssb-experiment select, .ssb-experiment input[type="number"] { min-height: 42px; border: 1px solid #57618c; border-radius: 6px; background: #1a204a; padding: 5px 10px; }
+.ssb-experiment button { cursor: pointer; white-space: nowrap; }
+.ssb-experiment button:hover, .ssb-experiment select:hover { background: #262e61; }
+.ssb-experiment :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.ssb-experiment .play { color: #141032; background: #c8b7ff; border-color: #c8b7ff; font-weight: 650; min-width: 86px; }
+.ssb-experiment .play:hover { background: #dfd4ff; }
+.ssb-experiment .timeline-label, .ssb-experiment .range-help { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; column-gap: 9px; }
+.ssb-experiment .timeline-label { font-weight: 650; }
+.ssb-experiment label { color: var(--ink); margin: 0; }
+.ssb-experiment #ssb-clock, .ssb-experiment .range-help { font: .77rem/1.5 var(--mono); color: var(--subtle); }
+.ssb-experiment .slider { position: relative; display: flex; height: 28px; align-items: center; }
+.ssb-experiment .slider input { width: 100%; margin: 0; height: 26px; accent-color: var(--violet); cursor: ew-resize; }
+.ssb-experiment #ssb-critical-tick { position: absolute; top: 21px; width: 2px; height: 6px; background: #f7bc84; pointer-events: none; }
+.ssb-experiment .plots { display: grid; grid-template-columns: minmax(0, .86fr) minmax(0, 1.14fr); }
+.ssb-experiment figure { margin: 0; min-width: 0; padding: 14px 16px 12px; background: var(--plot); }
+.ssb-experiment figure + figure { border-left: 1px solid var(--line); }
+.ssb-experiment .figure-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.v3-reading d-article .ssb-experiment h3 { margin: 0; font: 680 1rem/1.5 var(--sans) !important; color: var(--ink) !important; }
+.ssb-experiment .figure-head span { font: .75rem/1.4 var(--mono); color: var(--subtle); text-align: right; }
+.ssb-experiment canvas { display: block; width: 100%; height: 300px; margin: 4px 0; }
+.ssb-experiment figcaption { color: var(--subtle); font-size: .79rem; }
+.ssb-experiment .selection-readout { display: block; min-height: 1.45rem; color: #ffac92; font: .78rem/1.45 var(--mono); }
+.ssb-model-note { --global-text-color: #545d7d; font-size: .79rem; margin: 2px 0 0; }
+.ssb-experiment .legend { display: flex; gap: 6px 16px; flex-wrap: wrap; }
+.ssb-experiment .legend span { color: var(--subtle); display: inline-flex; gap: 6px; align-items: center; }
+.ssb-experiment .swatch { display: inline-block; width: 14px; border-top: 2px solid var(--violet); }
+.ssb-experiment .swatch.stable { border-color: #e0c3ff; }
+.ssb-experiment .swatch.samples { border-color: #7593dd; border-top-width: 1px; }
+.ssb-experiment .swatch.unstable { border-top: 2px dashed #9285ad; }
+.ssb-experiment .swatch.clean { width: 9px; height: 9px; border: 1.5px solid #eef7ff; border-radius: 50%; }
+.ssb-experiment .legend small { flex-basis: 100%; font-size: inherit; color: var(--subtle); }
+.ssb-experiment .observation { padding: 12px 18px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 175px 1fr; gap: 13px 15px; background: #191b45; }
+.ssb-experiment .curvature { display: grid; gap: 2px; align-content: center; }
+.ssb-experiment .eyebrow { font: .7rem/1.4 var(--mono); letter-spacing: .06em; color: var(--subtle); }
+.ssb-experiment #ssb-curvature { font: 1.1rem/1.3 var(--mono); color: var(--violet); }
+.ssb-experiment .interpretation p { --global-text-color: var(--subtle); margin: 2px 0 0; color: var(--subtle); font-size: .87rem; }
+.ssb-experiment .options { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line); font-size: .86rem; }
+.ssb-experiment .options form, .ssb-experiment .follow { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.ssb-experiment #ssb-seed { width: 7.1rem; font-family: var(--mono); }
+.ssb-experiment #ssb-position { font: .77rem/1.4 var(--mono); min-width: 6.8ch; color: var(--blue); }
+.ssb-experiment .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; white-space: nowrap; }
+.ssb-experiment .noscript { margin: 1rem; }
+@media (max-width: 740px) {
+  .ssb-experiment .plots { grid-template-columns: minmax(0, 1fr); }
+  .ssb-experiment figure { padding: 10px 11px; }
+  .ssb-experiment figure + figure { border-left: 0; border-top: 1px solid var(--line); }
+  .ssb-experiment canvas { height: 235px; }
+  .ssb-experiment .transport { grid-template-columns: auto minmax(0, 1fr); gap: 8px 11px; padding: 10px 11px; }
+  .ssb-experiment #ssb-jump { grid-column: 2; justify-self: end; min-height: 38px; }
+  .ssb-experiment .play { min-width: 66px; padding-inline: 8px; }
+  .ssb-experiment .observation { grid-template-columns: 1fr; padding: 10px 11px; }
+  .ssb-experiment .curvature { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+  .ssb-experiment .options { padding: 10px 11px; }
+}
+.ssb-experiment figcaption { line-height: 1.5; }
+.ssb-experiment .figure-head h3, .ssb-experiment .interpretation h3 { letter-spacing: normal; }
+.v3-reading d-article .ssb-experiment .interpretation p { margin: 2px 0 0; }

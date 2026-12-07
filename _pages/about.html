@@ -32,11 +32,11 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
     <header class="sec-head">
       <span class="sec-no">Map</span>
       <h2 id="h-map">How the work connects</h2>
-      <p class="sec-dek">Every paper, placed in its research theme and ordered within each theme by first public record. Lines join papers whose relationship is documented in the papers themselves. Hover or focus a paper for details; select it to go to its entry. <a class="map-relationships-link" href="#map-relationships">Read the map relationships</a></p>
+      <p class="sec-dek">These papers trace my work from out-of-distribution detection in medical imaging to the dynamics, learning, and control of generative models. The lines show connections discussed in the research. Select a paper to explore it. <a class="map-relationships-link" href="#map-relationships">Read the map relationships</a></p>
     </header>
     <div class="pmap" data-pmap></div>
     <div class="map-foot">
-      <div class="map-readout" data-readout aria-live="polite">Lines mark a citation or an explicit statement in an article; the dashed line marks a shared quantity rather than a citation. Earlier work in medical imaging comes first: it led to diffusion models through out-of-distribution detection.</div>
+      <div class="map-readout" data-readout aria-live="polite">Solid lines mark citations or explicitly discussed connections. The dashed line marks a shared quantity.</div>
       <ul class="map-legend" aria-label="Legend">
         <li><i class="f"></i>First or equal-first author</li>
         <li><i class="c"></i>Co-author</li>
@@ -45,7 +45,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
       </ul>
     </div>
     <details class="relations">
-      <summary>The seven relationships shown on the map</summary>
+      <summary>Map relationships</summary>
       <ol id="map-relationships">
         <li><b>Measuring semantic information</b> cites <b>symmetry breaking</b> and measures when class decisions are made during generation.</li>
         <li>The <b>InfoNoise</b> article poses the training-side version of the question studied in <b>symmetry breaking</b>.</li>
@@ -100,7 +100,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
     <header class="sec-head">
       <span class="sec-no">01</span>
       <h2 id="h-research">Selected research</h2>
-      <p class="sec-dek">Organized by theme rather than by year. In each theme, one paper is described by the mechanism it identifies, the method it leads to, and the evidence that supports it; a row that does not apply is marked as such. Preprint, venue and research period are listed separately.</p>
+      <p class="sec-dek">A closer look at four papers, grouped by the questions they address.</p>
     </header>
 
     <!-- Theme 1 -->
@@ -108,7 +108,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
       <div class="tb-side">
         <div class="tb-no label">Theme 01</div>
         <h3 class="tb-name" id="tb-dynamics">Generative dynamics &amp; sampling</h3>
-        <p class="tb-q">When does a generated sample commit to an outcome, and what does that imply for sampling?</p>
+        <p class="tb-q">How do different outcomes emerge during generation, and which parts of the reverse dynamics matter for sampling?</p>
         <div class="tb-papers">
           <span class="label">Papers in this theme</span>
           <ul>
@@ -140,9 +140,9 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
           </div>
         </div>
         <dl class="mme">
-          <div><dt>Mechanism</dt><dd>Generation passes through two phases: linear dynamics around a central fixed point, then attractor dynamics toward the data. They are separated by a loss of stability of that fixed point, and the resulting window of instability is responsible for sample diversity.</dd></div>
-          <div><dt>Method</dt><dd>Because early fluctuations revert to the fixed point, sampling can start later from a Gaussian fitted to the noised data: Gaussian late initialization.</dd></div>
-          <div><dt>Evidence</dt><dd>Theoretical and empirical evidence that accurate simulation of the early dynamics contributes little to the final sample. On CelebA32, Gaussian late initialization reduced five-step DDPM FID from 40.92 to 14.79 (lower is better). In a separate CelebA64 DDIM experiment, the generated samples better matched the training set's racial composition.</dd></div>
+          <div><dt>Mechanism</dt><dd>Generation passes through two phases: linear dynamics around a central fixed point, then attractor dynamics toward the data. They are separated by a loss of stability of that fixed point, allowing fluctuations to grow and trajectories to separate toward different outcomes.</dd></div>
+          <div><dt>Method</dt><dd>Gaussian late initialization skips early reverse steps and starts sampling from a Gaussian fitted to the noise-corrupted training data at an empirically chosen time.</dd></div>
+          <div><dt>Evidence</dt><dd>The analytical model and trained-model starting-time experiments support skipping early reverse steps. On CelebA32, Gaussian late initialization reduced five-step DDPM FID from 40.92 to 14.79. In a separate CelebA64 experiment, five-step GLS-DDIM produced a broader distribution of classifier-assigned facial race categories than standard DDIM.</dd></div>
         </dl>
       </div>
     </article>
@@ -152,7 +152,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
       <div class="tb-side">
         <div class="tb-no label">Theme 02</div>
         <h3 class="tb-name" id="tb-memory">Memorization &amp; generalization</h3>
-        <p class="tb-q">When does a diffusion model stop reproducing its training examples and start generating new samples?</p>
+        <p class="tb-q">How do memorization, spurious states, and generalization emerge as the training set grows?</p>
         <div class="tb-papers">
           <span class="label">Papers in this theme</span>
           <ul>
@@ -184,8 +184,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
         </div>
         <dl class="mme">
           <div><dt>Mechanism</dt><dd>With a finite training set, optimal denoising defines an energy with associative-memory structure. With sparse data its stable states are training examples; as data increase, memories interfere and spurious states appear. These states mark where retrieval gives way to the onset of generalization.</dd></div>
-          <div class="na"><dt>Method</dt><dd>Not applicable: the contribution is an analysis of diffusion models, not a new algorithm.</dd></div>
-          <div><dt>Evidence</dt><dd>Analysis of the empirical denoising energy, low-dimensional examples, and image-space experiments, interpreted through the statistical physics of memory load. The basins of attraction, curvature and computational properties of the spurious states are characterized, and the states are observed across a wide range of architectures and datasets.</dd></div>
+          <div><dt>Evidence</dt><dd>We analyzed the denoising energy in low-dimensional models and image generators, characterized the basins, curvature and computational properties of spurious states, and observed related states across architectures and datasets.</dd></div>
         </dl>
       </div>
     </article>
@@ -294,7 +293,6 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
     <header class="sec-head">
       <span class="sec-no">02</span>
       <h2 id="h-current">Current research</h2>
-      <p class="sec-dek">Not yet public. Shown hatched on the research map, in the guidance theme.</p>
     </header>
     <div class="ongoing-panel t-guidance">
       <div>
@@ -302,8 +300,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
         <h3>Conditional generation as selective control of generative decisions</h3>
       </div>
       <div>
-        <p>A condition usually specifies only part of an outcome; the rest is decided by the generative dynamics themselves. I am studying how conditioning and guidance strength act on these intrinsic decisions, and when amplified guidance secures the requested properties without unnecessarily restricting the alternatives that remain compatible with the condition.</p>
-        <p class="wip-note">Work in progress with exact analytical models and learned diffusion and flow models. Results will appear here once they are public.</p>
+        <p>A condition usually specifies only part of an outcome; the rest is decided by the generative dynamics themselves. I study how these remaining decisions unfold, and how to control what the condition specifies without unnecessarily fixing the rest.</p>
       </div>
     </div>
   </div>
@@ -352,7 +349,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
     <header class="sec-head">
       <span class="sec-no">04</span>
       <h2 id="h-pubs">Publications</h2>
-      <p class="sec-dek">* equal contribution. Markers follow the research map: filled for first or equal-first author, outlined for co-author. Months come from arXiv identifiers and research periods from my CV. <a class="ext" href="https://scholar.google.com/citations?user=6bTCWLcAAAAJ">Google Scholar</a></p>
+      <p class="sec-dek">Browse publications by theme or by year. * Equal contribution. <a class="ext" href="https://scholar.google.com/citations?user=6bTCWLcAAAAJ">Google Scholar</a></p>
     </header>
     <div class="pub-tools">
       <div class="seg" data-pub-group role="group" aria-label="Group publications">

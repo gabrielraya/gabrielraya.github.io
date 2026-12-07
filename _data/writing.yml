@@ -17,7 +17,7 @@
     - [With, "Bac Nguyen, Georgios Batzolis, Yuhta Takida, Dejan Stancevic, Naoki Murata, Chieh-Hsin Lai, Yuki Mitsufuji, Luca Ambrogioni"]
     - [Research, "<a href=\"/#theme-training\">Theme 03 on the homepage</a> &middot; Mechanism, method and evidence"]
   plate: /assets/img/infonoise/overview.png
-  eq_label: Equation from the article
+  eq_label: Entropy-rate allocation
   eq: '\[ \rho^\star(u) \propto \left| \frac{d}{du}H(X_0 \mid X_u) \right|. \]'
   cap: Figure 2 of the article &middot; Allocation only helps if it lands in the informative region.
 
@@ -35,7 +35,7 @@
     - [With, "Bao Pham (equal first author), Matteo Negri, Mohammed J. Zaki, Luca Ambrogioni, Dmitry Krotov"]
     - [Research, "<a href=\"/#theme-memory\">Theme 02 on the homepage</a>"]
   plate: /assets/img/memorization_generalization/2d-example.png
-  eq_label: Equation from the article
+  eq_label: Diffusion as associative memory
   eq: '\[ E_\sigma(x) = \frac{\lVert x\rVert^2}{2\sigma^2} - \log \sum_{i=1}^{N} \exp\left( \frac{a_\sigma}{\sigma^2}x^\top y_i - \frac{a_\sigma^2}{2\sigma^2}\lVert y_i\rVert^2 \right) + C_\sigma . \]'
   cap: Figure 2 of the article &middot; With sparse support, attractors coincide with stored examples.
 
@@ -50,8 +50,8 @@
     - [With, Luca Ambrogioni]
     - [Research, "<a href=\"/#theme-dynamics\">Theme 01 on the homepage</a>"]
   plate: /assets/img/ssdm/main_image_hq.png
-  eq_label: Potential from the article (shown there as an image)
-  eq: '\[ u(x, t) = \beta(T - t) \left( -\frac{1}{4} x^2 -  \log{\left(e^{-\frac{(x - \theta_{T-t})^2}{2 (1 - \theta_{T-t}^2)}} + e^{-\frac{(x + \theta_{T-t})^2}{2 (1 - \theta_{T-t}^2)}} \right)} \right) \]'
+  eq_label: Equation of state
+  eq: '\[ x^\star = \frac{2\theta}{1+\theta^2} \tanh\!\left(\frac{\theta x^\star}{1-\theta^2}\right) \]'
   cap: Figure 1 of the article &middot; Symmetry breaking in a one-dimensional problem (a) with two data points (-1,1) and on (b) CelebA64.
 
 "/blog/2022/diffusion-models/":

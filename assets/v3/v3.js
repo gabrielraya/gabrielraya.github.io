@@ -138,9 +138,6 @@
     });
     pmap.addEventListener("mouseleave", function () { show(null); });
 
-    var relations = document.querySelector(".relations");
-    if (relations && window.matchMedia("(max-width: 1000px)").matches) relations.open = true;
-
     draw();
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
     if ("ResizeObserver" in window) new ResizeObserver(function () { draw(); }).observe(pmap);

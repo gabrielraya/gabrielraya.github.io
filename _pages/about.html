@@ -45,12 +45,12 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
       </ul>
     </div>
     <details class="relations">
-      <summary>Map relationships</summary>
-      <ol id="map-relationships">
+      <summary id="map-relationships">Map relationships</summary>
+      <ol>
         <li><b>Measuring semantic information</b> cites <b>symmetry breaking</b> and measures when class decisions are made during generation.</li>
         <li>The <b>InfoNoise</b> article poses the training-side version of the question studied in <b>symmetry breaking</b>.</li>
         <li><b>From atoms to entropy</b> proves that the coupled objective admits a finite-support optimum. With additional decoupling assumptions, it derives a smooth square-root entropy-rate proxy that supports <b>InfoNoise</b>'s entropy-guided allocation.</li>
-        <li><b>Measuring semantic information</b> and <b>InfoNoise</b> both locate where information is produced from the rate of change of a conditional entropy (shared quantity).</li>
+        <li>Both papers use conditional-entropy rates to study when information is resolved during diffusion: about class labels in <b>Measuring semantic information</b>, and about clean samples in  <b>InfoNoise</b>.</li>
         <li><b>Losing Dimensions</b> cites the <b>associative-memory</b> study. The former examines the gradual loss of generative dimensions; the latter identifies spurious attractors near the onset of generalization.</li>
         <li>The <b>MSc thesis</b> and the <b>Medical Image Analysis</b> paper address the same problem, out-of-distribution detection in digital pathology; the latter uses diffusion models.</li>
       </ol>
@@ -83,8 +83,8 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
   ],
   "links": [
     {"a": "semantic", "b": "ssb", "reason": "Measuring semantic information cites symmetry breaking and measures when class decisions are made during generation."},
-    {"a": "infonoise", "b": "ssb", "reason": "The InfoNoise article poses the training-side version of the question studied in symmetry breaking."},
-    {"a": "atoms", "b": "infonoise", "reason": "From atoms to entropy proves that the coupled objective admits a finite-support optimum. With additional decoupling assumptions, it derives a smooth square-root entropy-rate proxy that supports InfoNoise's entropy-guided allocation."},
+    {"a": "infonoise", "b": "ssb", "reason": "InfoNoise extends the question studied in symmetry breaking to training, using denoising error to estimate where uncertainty about the data is resolved along the noise path and adapt the allocation of training effort accordingly."},
+    {"a": "atoms", "b": "infonoise", "reason": "Both papers study how to allocate training across noise levels. InfoNoise adapts sampling using the entropy rate; From Atoms to Entropy finds sparse optimal allocations and a square-root entropy-rate rule when features and noise decouple."},
     {"a": "semantic", "b": "infonoise", "style": "shared", "reason": "Both locate where information is produced from the rate of change of a conditional entropy (shared quantity, not a citation)."},
     {"a": "losing", "b": "memory", "reason": "Losing Dimensions cites the associative-memory study. The former examines the gradual loss of generative dimensions; the latter identifies spurious attractors near the onset of generalization."},
     {"a": "msc", "b": "media", "reason": "Same problem, out-of-distribution detection in digital pathology, later approached with diffusion models."}
@@ -105,7 +105,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
       <div class="tb-side">
         <div class="tb-no label">Theme 01</div>
         <h3 class="tb-name" id="tb-dynamics">Generative dynamics &amp; sampling</h3>
-        <p class="tb-q">How do different outcomes emerge during generation, and which parts of the generative dynamics matter for sampling?</p>
+        <p class="tb-q">How does a generative process select one outcome among many possibilities, and which stages of its dynamics determine that choice?</p>
         <div class="tb-papers">
           <span class="label">Papers in this theme</span>
           <ul>
@@ -118,7 +118,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
         <div class="ct-top">
           <figure class="ct-fig">
             <img src="{{ site.baseurl }}/assets/img/ssdm/selected_research_thumbnail.png" alt="One-dimensional potential at three diffusion times and sample trajectories splitting into two branches after the critical time" loading="lazy">
-            <figcaption>From the paper &middot; trajectories split after the critical time</figcaption>
+            <figcaption>Trajectories split after the critical time</figcaption>
           </figure>
           <div class="ct-head">
             <span class="label">Selected paper</span>
@@ -137,9 +137,9 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
           </div>
         </div>
         <dl class="mme">
-          <div><dt>Mechanism</dt><dd>Generation passes through two phases: linear dynamics around a central fixed point, then attractor dynamics toward the data. They are separated by a loss of stability of that fixed point, allowing fluctuations to grow and trajectories to separate toward different outcomes.</dd></div>
-          <div><dt>Method</dt><dd>Gaussian late initialization skips early reverse steps and starts sampling from a Gaussian fitted to the noise-corrupted training data at an empirically chosen time.</dd></div>
-          <div><dt>Evidence</dt><dd>The analytical model and trained-model starting-time experiments support skipping early reverse steps. On CelebA32, Gaussian late initialization reduced five-step DDPM FID from 40.92 to 14.79. In a separate CelebA64 experiment, five-step GLS-DDIM produced a broader distribution of classifier-assigned facial race categories than standard DDIM.</dd></div>
+          <div><dt>Mechanism</dt><dd>Generation passes through two phases: linear dynamics around a central fixed point, then attractor dynamics toward the data. The transition occurs when the fixed point loses stability, allowing fluctuations to grow and trajectories to separate toward different outcomes.</dd></div>
+          <div><dt>Method</dt><dd>Gaussian Late Start (GLS) bypasses early stable reverse steps by initializing from a Gaussian fitted to forward-corrupted training data. Sampling resumes at an empirically chosen later time with the pretrained model, without retraining.</dd></div>
+          <div><dt>Evidence</dt><dd>Starting-time experiments show that early reverse steps can be skipped with little loss in sample quality, while starting too late leads to rapid deterioration. Across datasets and few-step samplers, GLS achieves up to a 3× improvement in FID and increases sample diversity.</dd></div>
         </dl>
       </div>
     </article>
@@ -149,7 +149,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
       <div class="tb-side">
         <div class="tb-no label">Theme 02</div>
         <h3 class="tb-name" id="tb-memory">Memorization &amp; generalization</h3>
-        <p class="tb-q">How do memorization, spurious states, and generalization emerge as the training set grows?</p>
+        <p class="tb-q">How do diffusion models develop the ability to generate novel samples, rather than merely retrieve training examples, as the training set grows?</p>
         <div class="tb-papers">
           <span class="label">Papers in this theme</span>
           <ul>
@@ -162,7 +162,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
         <div class="ct-top">
           <figure class="ct-fig">
             <img src="{{ site.baseurl }}/assets/img/memorization_generalization/2d-example.png" alt="Two-dimensional energy landscapes for 2, 9 and 1000 training points and the exact distribution, with spurious attractors at K = 9" loading="lazy">
-            <figcaption>From the paper &middot; attractors at K = 2, 9, 1000 training points</figcaption>
+            <figcaption>Attractors at K = 2, 9, 1000 training points</figcaption>
           </figure>
           <div class="ct-head">
             <span class="label">Selected paper</span>
@@ -176,12 +176,14 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
               <li><a class="ext" href="https://doi.org/10.1038/s41467-026-78727-y">Paper</a></li>
               <li><a class="ext" href="https://arxiv.org/abs/2505.21777">arXiv</a></li>
               <li><a href="{{ site.baseurl }}/blog/2025/memorization-generalization/">Article</a></li>
+              <li><a class="ext" href="https://github.com/Lemon-cmd/Diffusion-Models-and-Associative-Memory">Code</a></li>
             </ul>
           </div>
         </div>
         <dl class="mme">
-          <div><dt>Mechanism</dt><dd>With a finite training set, optimal denoising defines an energy with associative-memory structure. With sparse data its stable states are training examples; as data increase, memories interfere and spurious states appear. These states mark where retrieval gives way to the onset of generalization.</dd></div>
-          <div><dt>Evidence</dt><dd>We analyzed the denoising energy in low-dimensional models and image generators, characterized the basins, curvature and computational properties of spurious states, and observed related states across architectures and datasets.</dd></div>
+        <div><dt>Mechanism</dt><dd>With finite training data, optimal denoising defines an energy with associative-memory structure, whose attractors correspond to stored examples when data are scarce. As the dataset grows, memory interference produces spurious attractors absent from training, marking the first signs of generation beyond recall.</dd></div>
+        <div><dt>Method</dt><dd>We distinguish memorized, spurious, and generalized samples by comparing generated outputs with training examples and with one another, then analyze their basin volumes and score-Jacobian spectra.</dd></div>
+          <div><dt>Evidence</dt><dd>Across datasets and diffusion architectures, experiments reveal the predicted intermediate regime of spurious states, whose basin volumes and curvature differ from those of memorized and generalized samples.</dd></div>
         </dl>
       </div>
     </article>
@@ -204,7 +206,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
         <div class="ct-top">
           <figure class="ct-fig">
             <img src="{{ site.baseurl }}/assets/img/infonoise/selected_research_thumbnail.png" alt="Information profile peaking in the resolution window between data and prior" loading="lazy">
-            <figcaption>From the paper &middot; the information profile peaks in the resolution window</figcaption>
+            <figcaption>The information profile peaks in the resolution window</figcaption>
           </figure>
           <div class="ct-head">
             <span class="label">Selected paper</span>
@@ -223,9 +225,9 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
           </div>
         </div>
         <dl class="mme">
-          <div><dt>Mechanism</dt><dd>A noise schedule decides where training effort goes along the corruption path. The rate at which noisy observations reduce uncertainty about the clean sample identifies where that effort is informative, and this region moves with the data representation.</dd></div>
-          <div><dt>Method</dt><dd>InfoNoise estimates the profile online from denoising losses and adapts the training-noise distribution, leaving the rest of the recipe unchanged.</dd></div>
-          <div><dt>Evidence</dt><dd>It matches tuned schedules on standard image benchmarks; the gains are largest on shifted representations such as binarized and digitized images, DNA, and text.</dd></div>
+          <div><dt>Mechanism</dt><dd>At each noise level, posterior covariance controls the optimal denoiser’s sensitivity and irreducible error, linking denoising difficulty to symmetry-breaking instabilities. Through I–MMSE, noise-scaled average error determines uncertainty-resolution rates, revealing training regions that shift with data representation.</dd></div>
+          <div><dt>Method</dt><dd>InfoNoise estimates this profile from denoising losses already computed during training and adapts noise-level sampling online. It needs no additional denoiser evaluations or separate schedule tuning, leaving the objective and loss weights unchanged.</dd></div>
+          <div><dt>Evidence</dt><dd>InfoNoise matches tuned schedules on standard image benchmarks, while improving performance under representation and modality shifts, including binarized images, DNA, and text, reaching target quality with up to 3× fewer training steps.</dd></div>
         </dl>
       </div>
     </article>
@@ -248,7 +250,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
         <div class="ct-top">
           <figure class="ct-fig">
             <img src="{{ site.baseurl }}/assets/img/negative_guidance/negative_guidance.png" alt="Two diffusion trajectories over diffusion time, with guidance vectors toward and away from a negative concept" loading="lazy">
-            <figcaption>From the paper &middot; guidance acting on a trajectory over diffusion time</figcaption>
+            <figcaption>Guidance acting on a trajectory over diffusion time</figcaption>
           </figure>
           <div class="ct-head">
             <span class="label">Selected paper</span>
@@ -261,13 +263,14 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
               <li><a class="ext" href="https://proceedings.iclr.cc/paper_files/paper/2025/hash/5647763d4245b23e6a1cb0a8947b38c9-Abstract-Conference.html">Paper</a></li>
               <li><a class="ext" href="https://openreview.net/forum?id=6p74UyAdLa">OpenReview</a></li>
               <li><a class="ext" href="https://arxiv.org/abs/2410.14398">arXiv</a></li>
+              <li><a class="ext" href="https://github.com/FelixKoulischer/Dynamic-Negative-Guidance">Code</a></li>
             </ul>
           </div>
         </div>
         <dl class="mme">
-          <div><dt>Mechanism</dt><dd>Negative prompting assumes a constant guidance scale. Because the reverse process is non-stationary and state-dependent, whether a sample is heading toward unwanted content changes over time and state, and a constant scale can fail.</dd></div>
-          <div><dt>Method</dt><dd>Dynamic Negative Guidance modulates the negative guidance near-optimally across time and state, estimating the posterior class probability during denoising, without additional training.</dd></div>
-          <div><dt>Evidence</dt><dd>On MNIST and CIFAR-10, DNG better preserved class balance and image quality than negative prompting and Safe Latent Diffusion at high target-class removal rates, measured by a classifier. In the small-scale Stable Diffusion 2 comparison, DNG changed images less than negative prompting when the negative prompt was unrelated, at similar levels of change for related prompts.</dd></div>
+          <div><dt>Mechanism</dt><dd>Symmetry breaking reveals how generative trajectories separate toward different outcomes, while the probability of an unwanted feature varies across states and noise levels. Negative prompting keeps its guidance scale fixed, even where that feature is unlikely.</dd></div>
+          <div><dt>Method</dt><dd>Conditioning on the complement of an unwanted class yields a repulsive field weighted by its posterior odds. Dynamic Negative Guidance estimates these odds by tracking the reverse Markov chain and adapts guidance without retraining.</dd></div>
+          <div><dt>Evidence</dt><dd>In Gaussian mixtures, exact-posterior DNG recovers the target where negative prompting fails. On MNIST and CIFAR-10, it better preserves image quality and class balance at high removal rates; small Stable Diffusion 2 tests show less interference from unrelated negative prompts.</dd></div>
         </dl>
       </div>
     </article>
@@ -316,15 +319,15 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
         <div class="note-body">
           <div class="note-meta"><span class="theme">Information-guided training</span><span>Feb 2026</span></div>
           <h3><a href="{{ '/blog/2026/infonoise/' | relative_url }}">Noise Scheduling as Information-Guided Allocation</a></h3>
-          <div class="eq-strip"><span class="label">From the article</span>\[ \rho^\star(u) \propto \left| \frac{d}{du}H(X_0 \mid X_u) \right| \]</div>
-        </div>
+        <div class="eq-strip"><span class="label">Entropy-rate allocation</span>\[ \rho^\star(u) \propto \left| \frac{d}{du}H(X_0 \mid X_u) \right| \]</div>
+      </div>
       </article>
       <article class="note t-memory">
         <a class="note-fig" href="{{ site.baseurl }}/blog/2025/memorization-generalization/" tabindex="-1" aria-hidden="true"><img src="{{ site.baseurl }}/assets/img/memorization_generalization/energy_transition.png" alt="" loading="lazy"></a>
         <div class="note-body">
           <div class="note-meta"><span class="theme">Memorization &amp; generalization</span><span>Mar 2025</span></div>
           <h3><a href="{{ site.baseurl }}/blog/2025/memorization-generalization/">Memorization to Generalization: Emergence of Diffusion Models from Associative Memory</a></h3>
-          <div class="eq-strip"><span class="label">From the article</span>\[ E_{\mathrm{DAM}}(x) = \frac{1}{2}\lVert x\rVert^2 - \frac{1}{\beta} \log \sum_{i=1}^{N} \exp\left(\beta x^\top y_i\right) \]</div>
+          <div class="eq-strip"><span class="label">Diffusion as associative memory</span>\[ E^{\mathrm{DM}}(x_t,t)=-2\sigma^2t\log\sum_{\mu=1}^{K}\exp\left(-\frac{\|x_t-\xi^\mu\|^2}{2\sigma^2t}\right) \]</div>
         </div>
       </article>
       <article class="note t-dynamics">
@@ -332,6 +335,10 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
         <div class="note-body">
           <div class="note-meta"><span class="theme">Generative dynamics &amp; sampling</span><span>May 2023</span></div>
           <h3><a href="{{ site.baseurl }}/blog/2023/symmetry-breaking-diffusion-models/">Spontaneous symmetry breaking in generative diffusion models</a></h3>
+          <div class="eq-strip"><span class="label">Equation of state</span>\[
+            x^\star = \frac{2\theta}{1+\theta^2}
+            \tanh\!\left(\frac{\theta x^\star}{1-\theta^2}\right)
+          \]</div>
         </div>
       </article>
     </div>
@@ -382,7 +389,7 @@ description: <a href="https://www.tilburguniversity.edu/about/schools/tshd/depar
             <div class="a">Bao Pham*, <b>Gabriel Raya*</b>, Matteo Negri, Mohammed J. Zaki, Luca Ambrogioni, Dmitry Krotov</div>
             <div class="v"><i>Nature Communications</i></div>
             <div class="d">arXiv May 2025 &middot; published 2026</div>
-            <ul class="links"><li><a class="ext" href="https://doi.org/10.1038/s41467-026-78727-y">Paper</a></li><li><a class="ext" href="https://arxiv.org/abs/2505.21777">arXiv</a></li><li><a href="{{ site.baseurl }}/blog/2025/memorization-generalization/">Article</a></li></ul>
+            <ul class="links"><li><a class="ext" href="https://doi.org/10.1038/s41467-026-78727-y">Paper</a></li><li><a class="ext" href="https://arxiv.org/abs/2505.21777">arXiv</a></li><li><a href="{{ site.baseurl }}/blog/2025/memorization-generalization/">Article</a></li><li><a class="ext" href="https://github.com/Lemon-cmd/Diffusion-Models-and-Associative-Memory">Code</a></li></ul>
           </div></div>
           <div class="pub" id="pub-losing" data-year="2024" data-sort="2024-10"><i class="mk co"></i><div>
             <div class="t"><a href="https://arxiv.org/abs/2410.08727">Losing dimensions: geometric memorization in generative diffusion</a></div>

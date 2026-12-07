@@ -22,7 +22,7 @@ github: "https://github.com/gabrielraya/symmetry_breaking_diffusion_models"
 
 image:
   - location: "assets/img/ssdm/main_image_hq.png"
-teaser_caption: "Figure 1: Symmetry breaking in a one-dimensional problem (a) with two data points (-1,1) and on (b) CelebA64. Figures on top show the potential at different time points."
+teaser_caption: "Figure 1: Symmetry breaking in a one-dimensional problem (a) with two data points (-1,1) and on (b) CelebA-HQ 256 × 256. Figures on top show the potential at different time points."
 
 # Below is an example of injecting additional post-specific styles.
 # If you use this post as a template, delete this _styles block.
@@ -158,7 +158,7 @@ _styles: >
 </div>
 
 <figure id="figure1">
-  <img class="img-fluid" src="{{ page.image[0].location | relative_url }}" alt="Paper Figure 1 shows potentials and stochastic paths for the two-point model and selected denoising trajectories on CelebA64" width="2455" height="886" loading="lazy" decoding="async">
+  <img class="img-fluid" src="{{ page.image[0].location | relative_url }}" alt="Paper Figure 1 shows potentials and stochastic paths for the two-point model and selected denoising trajectories on CelebA-HQ 256 × 256" width="2455" height="886" loading="lazy" decoding="async">
   <figcaption class="figure-caption">{{ page.teaser_caption }} <a href="{{ page.image[0].location | relative_url }}">View Figure 1 at full size</a></figcaption>
 </figure>
 

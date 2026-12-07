@@ -77,100 +77,51 @@ _styles: >
       width: 100%;
       height: 100%;
   }
+  .ssb-opening-extras {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .ssb-opening-extras details {
+    flex: 0 1 auto;
+    border: 1px solid var(--article-rule);
+    border-radius: 6px;
+    padding: 6px 12px;
+  }
+  .ssb-opening-extras details[open] {
+    flex-basis: 100%;
+  }
+  .ssb-opening-extras summary {
+    cursor: pointer;
+    font-size: 0.875rem;
+  }
+  .ssb-opening-extras details > p {
+    margin: 8px 0 2px;
+  }
+  .ssb-opening-extras .responsive-video {
+    width: min(100%, 560px);
+    height: auto;
+    aspect-ratio: 16 / 9;
+    padding-bottom: 0;
+    margin: 8px 0 2px;
+  }
 ---
 
+<div class="ssb-opening-extras">
+  <details id="talk">
+    <summary>NeurIPS talk</summary>
+<div class="responsive-video">
+    <iframe src="https://www.youtube.com/embed/IG0NNE9bpWU?si=UJWq4pH10XxrY9nE&start=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+</div>
+    <p><a href="https://www.youtube.com/watch?v=IG0NNE9bpWU">Watch the NeurIPS talk on YouTube</a></p>
+  </details>
+  <details id="abstract">
+    <summary>Paper abstract</summary>
 <p align="justify">
-To illustrate spontaneous symmetry breaking in diffusion models, we begin with a one-dimensional example. We use a dataset consisting of only two points: -1 and 1, each with an equal probability of selection (see <a href="#figure1">Figure 1a</a>). The reverse process starts from the noisy mixture and progressively resolves which of the two clean points to generate.
-</p>
-
-<h2 id="when-one-well-becomes-two">When one well becomes two</h2>
-
-<p>Follow stochastic reverse diffusion toward two equally likely data points. Watch what happens to fluctuations around the origin as the restoring force weakens.</p>
-
-{% include v3/ssb_experiment.html %}
-
-<h2 id="curvature-and-stability">Curvature and stability</h2>
-
-<p align="justify">
-For the purpose of our analysis, we re-express the generative dynamics of the diffusion model in terms of a potential energy function \(u(x,t)\). The deterministic drift is \(-\partial_x u\). The stochastic process also has a Brownian term with amplitude \(\sqrt{\beta(1-t)}\). Write \(t\) for normalized reverse time, \(s=1-t\) for forward time, and \(\theta=\theta_s\), where \(\theta_s=\exp(-\tfrac12\int_0^s\beta(r)\,dr)\) and \(\beta(s)=0.1+19.9s\) for the schedule used here. The two noisy components have means \(\pm\theta\) and variance \(v=1-\theta^2\).
-</p>
-
-<p id="equation" align="justify">
-The potential in the paper’s VP-SDE (DDPM), up to a term independent of \(x\), is
-\[
-  u(x,t) = \beta(s)\left[-\frac{x^2}{4}
-    - \log\left(e^{-(x-\theta)^2/(2v)} + e^{-(x+\theta)^2/(2v)}\right)\right].
-\]
-The simulation plots \(u(x,t)-u(0,t)\), which leaves the drift and curvature unchanged. <a href="{{ '/assets/img/ssdm/eq1.PNG' | relative_url }}">Original equation figure</a>
-</p>
-
-<p align="justify">
-The symmetry under \(x\mapsto -x\) makes the origin a fixed point of the drift at every time. Its curvature tells us what happens to a small displacement:
-\[
-  \left.\frac{\partial^2 u}{\partial x^2}\right|_{x=0}
-    = -\beta(s)\left(\frac{1}{2}+\frac{2\theta^2-1}{(1-\theta^2)^2}\right).
-\]
-Positive curvature gives a restoring drift. As \(\theta\) increases, the curvature falls to zero at \(\theta_c=\sqrt{\sqrt{2}-1}\). Beyond that point, the curvature is negative and the drift amplifies small displacements from the origin. Two stable fixed points emerge. Their locations satisfy
-\[
-  (1+\theta^2)x^*=2\theta\tanh\left(\frac{\theta x^*}{1-\theta^2}\right).
-\]
-</p>
-
-<p align="justify">
-The three branches form the pitchfork shown in the experiment. They are the equilibria of the drift at each instant. The stochastic paths continue to fluctuate and can still cross the origin after the instability. The potential retains its symmetry, and both outcomes remain equally probable across the ensemble. The critical parameter and fixed-point equation are the paper’s results <a href="https://arxiv.org/html/2305.19693v3#S3.SS1">(§3.1, Eqs. 7–10)</a>. The value \(t_c\) in the simulation is obtained by evaluating when the paper’s linear VP schedule reaches \(\theta_c\) <a href="https://arxiv.org/html/2305.19693v3#A5.SS2">(Appendix E.2)</a>.
-</p>
-
-<figure id="figure1">
-  <img class="img-fluid" src="{{ page.image[0].location | relative_url }}" alt="Paper Figure 1 shows potentials and stochastic paths for the two-point model and selected denoising trajectories on CelebA64" width="2455" height="886" loading="lazy" decoding="async">
-  <figcaption class="figure-caption">{{ page.teaser_caption }} <a href="{{ page.image[0].location | relative_url }}">View Figure 1 at full size</a></figcaption>
-</figure>
-
-<h2 id="trained-diffusion-models">Spontaneous symmetry breaking in trained diffusion models</h2>
-<h3 id="late-start-initialization">Late start initialization</h3>
-
-In the two-point model, the early drift damps fluctuations around the origin. This suggests asking how much of the early dynamics a fast sampler needs to simulate.
-
-<p align="justify">
-In practice, we can initiate the diffusion process just before the critical time, as the distribution remains close to a multivariate Gaussian distribution. To leverage this, we propose a Gaussian initialization scheme called "Gaussian late start" (gls). It involves estimating the mean and covariance matrix of the noise-corrupted dataset at the initialization time and using the resulting Gaussian distribution as the starting point of sample generation. This addresses the distributional mismatch issue that arises from a late start initialization.
-</p>
-
-In trained diffusion models, this phenomenon can be observed by analyzing the generative performance as a function of time. We discovered that the performance remains largely unchanged and then rapidly deteriorates after reaching a 'critical time'.
-
-<figure id="figure2">
-    <img class="img-fluid" src="{{ site.baseurl }}/assets/img/ssdm/late_start.png" loading="lazy" decoding="async" alt="FID against starting time and ImageNet64 samples initialized at different times" style="width: 100%;">
-    <figcaption class="figure-caption" style="text-align: justify;"><b>Figure 2</b>. Analysis of the model’s performance, as measured by FID scores, for different starting times using three different sampling methods: the normal DDPM sampler with decreasing time steps from T = 1000 to 0, and fast sampler DDIM and PSDM for 10 and 5 denoising steps. The vertical line corresponds to the maximum of the second derivative of the FID curve, which offers a rough estimate of the first bifurcation time. (e) Illustrates sample generation on Imagenet64, while progressively varying the starting time from 1000 to 100.</figcaption>
-</figure>
-
-### Boost performance on fast samplers
-
-Tables 1a, 1b, and 1c present results for stochastic DDPM and deterministic dynamics using the DDIM and PNDM samplers, demonstrating the performance boost achieved by the Gaussian late start approach in the vanilla samplers.
-
-<figure id="table1" style="text-align: center;">
-    <img class="img-fluid" src="{{ site.baseurl }}/assets/img/ssdm/results.png" loading="lazy" decoding="async" alt="Table 1 compares FID with and without Gaussian late initialization for DDPM, DDIM, and PNDM" style="width: 100%;">
-  <figcaption class="figure-caption" style="text-align: justify;">Table 1: Summary of findings regarding image generation quality, as measured by FID scores. The performance of the stochastic DDPM sampler (a) is compared to the deterministic DDIM (b) and PNDM (c) samplers in the vanilla case, as well as our Gaussian late start initialization scheme denoted as "gls". Results are presented for 3, 5, and 10 denoising steps (denoted as "n") across diverse datasets.<br><a href="{{ site.baseurl }}/assets/img/ssdm/results.png">View Table 1 at full size</a></figcaption>
-</figure>
-
-
-
-###  The Striking Performance Boost
-
-<p align="justify">
-On CelebA32, Gaussian late initialization reduced DDPM FID from 26.79 to 11.05 with ten denoising steps and from 40.92 to 14.79 with five steps (Table 1a in the paper). Lower FID is better.
-</p>
-<figure id="figure3" style="text-align: center;">
-    <img class="img-fluid" src="{{ site.baseurl }}/assets/img/ssdm/ddpm_results.PNG" loading="lazy" decoding="async" alt="CelebA64 DDPM samples for five and ten denoising steps, with and without Gaussian late initialization" style="width: 100%;">
-    <figcaption class="figure-caption" style="text-align: justify;">Figure 3.  Comparison of stochastic DDPM samplers on CelebA64 with varying denoising steps. Subfigures (a) and (c) represent the generative model performance for 5 denoising steps, while (b) and (d) showcase the results for 10 denoising steps. The DDPM was initialized with the common standard initialization point sstart = 800 for 5 steps and sstart = 900 for 10 steps. Notably, our Gaussian late start initialization (gls-DDPM) with sstart = 400 for both 5 and 10 denoising steps demonstrates significant improvements in FID scores and diversity, leveraging spontaneous symmetry breaking in diffusion models.</figcaption>
-</figure>
-
-
-### Diversity analysis
-Our analysis suggests that to achieve diverse and high-quality samples, it is crucial to sample within a specific time window around the critical time. This is because small changes during this window are amplified by the system's instability and have a significant impact on the final samples. In light of this, our Gaussian late initialization method improves sample diversity compared to the standard fast-sampler (see Figure 4.).
-
-<figure style="align: left; text-align:center;" id="figure4">
-        <img class="img-fluid  " src="{{ site.baseurl }}/assets/img/ssdm/diversity_analysis.png" loading="lazy" decoding="async" alt="CelebA64 race composition for the training set and three DDPM or DDIM sampler settings" style="width: 100%;">
-        <figcaption class="figure-caption" style="text-align: justify;">Figure 4. “Race” diversity analysis on CelebA64 over 50,000 generated samples by (c) gls-DDIM
-and (d) DDIM samplers with 5 denoising steps. Results obtained on (a) training set and (b) DDPM using 1000 denoising steps are provided for reference. Corresponding samples obtained by each set are shown on top of the pie charts.</figcaption>
-</figure>
+ Generative diffusion models have recently emerged as a leading approach for generating high-dimensional data. In this paper, we show that the dynamics of these models exhibit a spontaneous symmetry breaking that divides the generative dynamics into two distinct phases: 1) A linear steady-state dynamics around a central fixed-point and 2) an attractor dynamics directed towards the data manifold. These two "phases'' are separated by the change in stability of the central fixed-point, with the resulting window of instability being responsible for the diversity of the generated samples. Using both theoretical and empirical evidence, we show that an accurate simulation of the early dynamics does not significantly contribute to the final generation, since early fluctuations are reverted to the central fixed point. To leverage this insight, we propose a Gaussian late initialization scheme, which significantly improves model performance, achieving up to 3x FID improvements on fast samplers, while also increasing sample diversity (e.g., racial composition of generated CelebA images). Our work offers a new way to understand the generative dynamics of diffusion models that has the potential to bring about higher performance and less biased fast-samplers.
+ </p>
+  </details>
+</div>
 
 <h2 id="summary">Summary</h2>
 <div class="list">
@@ -191,26 +142,113 @@ and (d) DDIM samplers with 5 denoising steps. Results obtained on (a) training s
 </div> -->
 </div>
 
-<h2 id="abstract">Abstract</h2>
+<figure id="figure1">
+  <img class="img-fluid" src="{{ page.image[0].location | relative_url }}" alt="Paper Figure 1 shows potentials and stochastic paths for the two-point model and selected denoising trajectories on CelebA64" width="2455" height="886" loading="lazy" decoding="async">
+  <figcaption class="figure-caption">{{ page.teaser_caption }} <a href="{{ page.image[0].location | relative_url }}">View Figure 1 at full size</a></figcaption>
+</figure>
 
 <p align="justify">
- Generative diffusion models have recently emerged as a leading approach for generating high-dimensional data. In this paper, we show that the dynamics of these models exhibit a spontaneous symmetry breaking that divides the generative dynamics into two distinct phases: 1) A linear steady-state dynamics around a central fixed-point and 2) an attractor dynamics directed towards the data manifold. These two "phases'' are separated by the change in stability of the central fixed-point, with the resulting window of instability being responsible for the diversity of the generated samples. Using both theoretical and empirical evidence, we show that an accurate simulation of the early dynamics does not significantly contribute to the final generation, since early fluctuations are reverted to the central fixed point. To leverage this insight, we propose a Gaussian late initialization scheme, which significantly improves model performance, achieving up to 3x FID improvements on fast samplers, while also increasing sample diversity (e.g., racial composition of generated CelebA images). Our work offers a new way to understand the generative dynamics of diffusion models that has the potential to bring about higher performance and less biased fast-samplers.
- </p>
+In the two-point example in Figure 1a, the reverse diffusion initially pulls small fluctuations back toward the origin. As the origin loses stability, the drift amplifies small displacements and the trajectories begin to separate.
+</p>
 
-<h2 id="talk">Talk</h2>
+<h2 id="when-one-well-becomes-two">When one well becomes two</h2>
 
-<div class="responsive-video">
-    <iframe src="https://www.youtube.com/embed/IG0NNE9bpWU?si=UJWq4pH10XxrY9nE&start=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-</div>
+<p>Follow the stochastic reverse diffusion from Figure 1a toward two equally likely data points, −1 and +1. Watch what happens to fluctuations around the origin as the restoring force weakens.</p>
 
-<h2 id="citation">Citation</h2>
-<pre>
-<code>
-@article{raya2023spontaneous,  
-title={Spontaneous symmetry breaking in generative diffusion models},  
-author={Gabriel Raya and Luca Ambrogioni},  
-year={2023},  
-journal={arXiv preprint arxiv:2305.19693}  
-}
-</code>
-</pre>
+{% include v3/ssb_experiment.html %}
+
+<h2 id="curvature-and-stability">Curvature and stability</h2>
+
+<p align="justify">
+For the purpose of our analysis, we re-express the generative dynamics of the diffusion model in terms of a potential energy function \(u(x,t)\). The deterministic drift is \(-\partial_x u\). The stochastic process also has a Brownian term with amplitude \(\sqrt{\beta(1-t)}\). Write \(t\) for normalized reverse time, \(s=1-t\) for forward time, and \(\theta=\theta_s\), where \(\theta_s=\exp(-\tfrac12\int_0^s\beta(r)\,dr)\) and \(\beta(s)=0.1+19.9s\) for the schedule used here. The two noisy components have means \(\pm\theta\) and variance \(v=1-\theta^2\).
+</p>
+
+<p id="equation" align="justify">
+The potential in the paper’s VP-SDE (DDPM), up to a term independent of \(x\), is
+\[
+  \begin{aligned}
+  &u(x,t) = \beta(s)\Bigl[-\frac{x^2}{4} \\
+  &\quad{} - \log\bigl(e^{-(x-\theta)^2/(2v)} \\
+  &\qquad\quad{} + e^{-(x+\theta)^2/(2v)}\bigr)\Bigr].
+  \end{aligned}
+\]
+The simulation plots \(u(x,t)-u(0,t)\), which leaves the drift and curvature unchanged. <a href="{{ '/assets/img/ssdm/eq1.PNG' | relative_url }}">Original equation figure</a>
+</p>
+
+<p align="justify">
+The symmetry under \(x\mapsto -x\) makes the origin a fixed point of the drift at every time. Its curvature tells us what happens to a small displacement:
+\[
+  \left.\frac{\partial^2 u}{\partial x^2}\right|_{x=0}
+    = -\beta(s)\left(\frac{1}{2}+\frac{2\theta^2-1}{(1-\theta^2)^2}\right).
+\]
+Positive curvature gives a restoring drift. As \(\theta\) increases, the curvature falls to zero at \(\theta_c=\sqrt{\sqrt{2}-1}\). Beyond that point, the curvature is negative and the drift amplifies small displacements from the origin. Two stable fixed points emerge. Their locations satisfy
+\[
+  (1+\theta^2)x^*=2\theta\tanh\left(\frac{\theta x^*}{1-\theta^2}\right).
+\]
+</p>
+
+<p align="justify">
+The three branches form the pitchfork shown in the experiment. They are the equilibria of the drift at each instant. The stochastic paths continue to fluctuate and can still cross the origin after the instability. The potential retains its symmetry, and both outcomes remain equally probable across the ensemble. The critical parameter and fixed-point equation are the paper’s results <a href="https://arxiv.org/html/2305.19693v3#S3.SS1">(§3.1, Eqs. 7–10)</a>. The value \(t_c\) in the simulation is obtained by evaluating when the paper’s linear VP schedule reaches \(\theta_c\) <a href="https://arxiv.org/html/2305.19693v3#A5.SS2">(Appendix E.2)</a>.
+</p>
+
+<h2 id="trained-diffusion-models">Spontaneous symmetry breaking in trained diffusion models</h2>
+
+In the two-point model, the early drift damps fluctuations around the origin. This suggests asking how much of the early dynamics a fast sampler needs to simulate.
+
+The two-point model has an analytically determined stability threshold. For trained models, we varied the starting time while initializing from a standard Gaussian. FID changed little at first, then rose sharply when sampling started too late. This gives an indirect estimate of an early transition, without measuring a Hessian eigenvalue crossing.
+
+<figure id="figure2">
+    <img class="img-fluid" src="{{ site.baseurl }}/assets/img/ssdm/late_start.png" loading="lazy" decoding="async" alt="FID against starting time and ImageNet64 samples initialized at different times" style="width: 100%;">
+    <figcaption class="figure-caption" style="text-align: justify;"><b>Figure 2</b>. Analysis of the model’s performance, as measured by FID scores, for different starting times using three different sampling methods: the normal DDPM sampler with decreasing time steps from T = 1000 to 0, and fast sampler DDIM and PSDM for 10 and 5 denoising steps. The vertical line marks the maximum of the second derivative of the FID curve, an indirect indicator of an early transition. (e) Illustrates sample generation on Imagenet64, while progressively varying the starting time from 1000 to 100. <a href="{{ site.baseurl }}/assets/img/ssdm/late_start.png">View Figure 2 at full size</a></figcaption>
+</figure>
+
+Figure 1b shows the potential along interpolating paths between generated samples. The potential along these paths split into two wells later in the reverse process than the transition suggested by FID, indicating that trained models may undergo more than one instability.
+
+<h3 id="late-start-initialization">Late start initialization</h3>
+
+<p align="justify">
+The idea is to skip part of the early mean-reverting phase while the noisy data distribution is still close to a multivariate Gaussian. For the trained models, we select the starting time empirically by comparing FID at different starts with a fixed number of denoising steps. Our Gaussian initialization scheme, "Gaussian late start" (gls), estimates the mean and covariance matrix of the noise-corrupted dataset at the chosen time and draws the initial samples from the fitted Gaussian. This addresses the distributional mismatch issue that arises from a late start initialization.
+</p>
+
+### Boost performance on fast samplers
+
+Tables 1a, 1b, and 1c present results for stochastic DDPM and deterministic dynamics using the DDIM and PNDM samplers, demonstrating the performance boost achieved by the Gaussian late start approach in the vanilla samplers.
+
+<figure id="table1" style="text-align: center;">
+    <img class="img-fluid" src="{{ site.baseurl }}/assets/img/ssdm/results.png" loading="lazy" decoding="async" alt="Table 1 compares FID with and without Gaussian late initialization for DDPM, DDIM, and PNDM" style="width: 100%;">
+  <figcaption class="figure-caption" style="text-align: justify;">Table 1: Summary of findings regarding image generation quality, as measured by FID scores. The performance of the stochastic DDPM sampler (a) is compared to the deterministic DDIM (b) and PNDM (c) samplers in the vanilla case, as well as our Gaussian late start initialization scheme denoted as "gls". Results are presented for 3, 5, and 10 denoising steps (denoted as "n") across diverse datasets.<br><a href="{{ site.baseurl }}/assets/img/ssdm/results.png">View Table 1 at full size</a></figcaption>
+</figure>
+
+
+
+###  The Striking Performance Boost
+
+<p align="justify">
+On CelebA32, Gaussian late initialization reduced DDPM FID from 26.79 to 11.05 with ten denoising steps and from 40.92 to 14.79 with five steps (Table 1a in the paper). Lower FID is better.
+</p>
+<figure id="figure3" style="text-align: center;">
+    <img class="img-fluid" src="{{ site.baseurl }}/assets/img/ssdm/ddpm_results.PNG" loading="lazy" decoding="async" alt="CelebA64 DDPM samples for five and ten denoising steps, with and without Gaussian late initialization" style="width: 100%;">
+    <figcaption class="figure-caption" style="text-align: justify;">Figure 3.  Comparison of stochastic DDPM samplers on CelebA64 with varying denoising steps. Subfigures (a) and (c) represent the generative model performance for 5 denoising steps, while (b) and (d) showcase the results for 10 denoising steps. The DDPM was initialized with the common standard initialization point sstart = 800 for 5 steps and sstart = 900 for 10 steps. Gaussian late start (gls-DDPM) used sstart = 400 and achieved lower FID at both step counts.</figcaption>
+</figure>
+
+
+### Diversity analysis
+Our analysis suggests that sampling around the instability matters for diversity because small changes during this window can be amplified and affect the final samples. In the CelebA64 comparison in Figure 4, five-step GLS-DDIM produced a broader distribution of classifier-assigned facial race categories than five-step DDIM.
+
+<figure style="align: left; text-align:center;" id="figure4">
+        <img class="img-fluid  " src="{{ site.baseurl }}/assets/img/ssdm/diversity_analysis.png" loading="lazy" decoding="async" alt="CelebA64 race composition for the training set and three DDPM or DDIM sampler settings" style="width: 100%;">
+        <figcaption class="figure-caption" style="text-align: justify;">Figure 4. Distribution of classifier-assigned facial race categories on CelebA64, measured over 50,000 generated samples for (c) GLS-DDIM and (d) DDIM with 5 denoising steps. Results obtained on (a) training set and (b) DDPM using 1000 denoising steps are provided for reference. Corresponding samples obtained by each set are shown on top of the pie charts. <a href="{{ site.baseurl }}/assets/img/ssdm/diversity_analysis.png">View Figure 4 at full size</a></figcaption>
+</figure>
+
+<h2 id="citation">Cite the paper</h2>
+
+<p><a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/d0da30e312b75a3fffd9e9191f8bc1b0-Abstract-Conference.html">NeurIPS 2023 proceedings</a> · <a href="{{ page.arxiv }}">arXiv version</a></p>
+
+<pre><code>@article{raya2023spontaneous,
+  title={Spontaneous symmetry breaking in generative diffusion models},
+  author={Raya, Gabriel and Ambrogioni, Luca},
+  journal={Advances in Neural Information Processing Systems},
+  volume={36},
+  pages={66377--66389},
+  year={2023}
+}</code></pre>

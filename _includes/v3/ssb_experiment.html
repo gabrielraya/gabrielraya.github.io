@@ -13,16 +13,20 @@
     <figure>
       <div class="figure-head"><h3>Potential</h3><span>U(x, t) − U(0, t)</span></div>
       <canvas id="ssb-potential" role="img" aria-label="Instantaneous reverse-drift potential, with particle positions shown on a separate row below the curve." aria-describedby="ssb-potential-note"></canvas>
-      <figcaption id="ssb-potential-note">Dots show particle positions on the x-axis. The plot rescales as the ensemble evolves.</figcaption>
+      <output class="selection-readout" id="ssb-potential-selection" for="ssb-follow ssb-time" aria-live="off"></output>
+      <figcaption id="ssb-potential-note">Dots below the axis show the particles. The coral guide projects the selected particle’s position onto the potential curve. Diamonds mark stable equilibria, and the dashed square marks the unstable origin.</figcaption>
     </figure>
 
     <figure>
       <div class="figure-head"><h3>Sample paths</h3><span>Stochastic reverse VP</span></div>
-      <canvas id="ssb-trajectories" role="img" aria-label="Simulated paths in reverse time. Smooth solid branches mark stable instantaneous drift equilibria, a dashed branch marks the unstable origin, and a vertical line marks the critical time." aria-describedby="ssb-path-note"></canvas>
+      <canvas id="ssb-trajectories" role="img" aria-label="Simulated paths in reverse time. Smooth solid branches mark stable instantaneous drift equilibria, a dashed branch marks the unstable origin, and an amber vertical line marks the critical reverse time. Open circles at t = 1 mark the two clean data points." aria-describedby="ssb-path-note"></canvas>
+      <output class="selection-readout" id="ssb-path-selection" for="ssb-follow ssb-time" aria-live="off"></output>
       <figcaption id="ssb-path-note" class="legend">
-        <span><i class="swatch samples"></i> Sample paths</span>
-        <span><i class="swatch stable"></i> Stable equilibria</span>
-        <span><i class="swatch unstable"></i> Unstable origin</span>
+        <span><i class="swatch stable" aria-hidden="true"></i> Stable equilibrium</span>
+        <span><i class="swatch unstable" aria-hidden="true"></i> Unstable equilibrium</span>
+        <span><i class="swatch samples" aria-hidden="true"></i> Stochastic trajectory</span>
+        <span><i class="swatch clean" aria-hidden="true"></i> Clean data points</span>
+        <small>Paths fluctuate under the reverse SDE. The selected path and its particle are highlighted in coral.</small>
       </figcaption>
     </figure>
   </div>

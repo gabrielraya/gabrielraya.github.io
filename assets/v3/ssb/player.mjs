@@ -10,13 +10,15 @@ const follow = $('follow');
 const seedEntry = $('seed');
 const landscape = $('potential');
 const pathsCanvas = $('trajectories');
+const selectionReadouts = [$('potential-selection'), $('path-selection')];
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const lastFrame = frameTimes.length - 1;
 const count = 18;
 const playbackMs = 10000;
 const colors = {
   grid: '#242b51', label: '#bac1e2', axis: '#717aa6', violet: '#cca8ff',
-  blue: '#a6cfff', samples: '#7593dd', selected: '#f5e6ff', critical: '#f7bc84',
+  stable: '#e0c3ff', unstable: '#9285ad', samples: '#7593dd', selected: '#ffac92',
+  critical: '#efbb79', clean: '#eef7ff', surface: '#0c102e',
 };
 const contexts = [landscape, pathsCanvas].map(canvas => canvas.getContext('2d'));
 
@@ -96,13 +98,35 @@ function dot(g, x, y, size, fill, ring) {
   }
 }
 
+function equilibriumMarker(g, x, y, stability) {
+  const { c } = g;
+  if (stability === 'stable') {
+    c.beginPath();
+    c.moveTo(x, y - 5);
+    c.lineTo(x + 5, y);
+    c.lineTo(x, y + 5);
+    c.lineTo(x - 5, y);
+    c.closePath();
+    c.fillStyle = colors.stable;
+    c.fill();
+  } else {
+    c.fillStyle = colors.surface;
+    c.fillRect(x - 4, y - 4, 8, 8);
+    c.strokeStyle = stability === 'critical' ? colors.critical : colors.unstable;
+    c.lineWidth = 1.6;
+    c.setLineDash(stability === 'critical' ? [] : [2, 2]);
+    c.strokeRect(x - 4, y - 4, 8, 8);
+    c.setLineDash([]);
+  }
+}
+
 function tickLabel(value) {
   if (Math.abs(value) < 1e-10) return '0';
   if (Math.abs(value) >= 1000) return Number((value / 1000).toPrecision(2)) + 'k';
   return String(Number(value.toPrecision(2)));
 }
 
-function drawAxes(g, xTicks, yTicks, axisLabel) {
+function drawAxes(g, xTicks, yTicks, axisLabel, showZero = true) {
   for (const value of xTicks) {
     const x = g.x(value);
     segment(g, x, g.top, x, g.bottom, colors.grid);
@@ -110,14 +134,14 @@ function drawAxes(g, xTicks, yTicks, axisLabel) {
   }
   for (const value of yTicks) {
     const y = g.y(value);
-    segment(g, g.left, y, g.right, y, value === 0 ? colors.axis : colors.grid);
+    if (value !== 0 || showZero) segment(g, g.left, y, g.right, y, value === 0 ? colors.axis : colors.grid);
     label(g, tickLabel(value), g.left - 8, y + 4, 'right');
   }
   segment(g, g.left, g.bottom, g.right, g.bottom, colors.axis);
   label(g, axisLabel, g.right, g.height - 4, 'right');
 }
 
-function drawPotential() {
+function drawPotential(selection) {
   const model = frameModels[frame];
   const root = branches[frame];
   const currentLimit = Math.max(2, ...trajectories.map(path => Math.ceil((Math.abs(path[frame]) + 0.12) * 2) / 2));
@@ -156,20 +180,24 @@ function drawPotential() {
   c.lineWidth = 2.5;
   c.stroke(curve);
 
-  dot(g, g.x(0), g.y(0), 4, frame > criticalFrame ? '#0c102e' : colors.violet,
-    frame === criticalFrame ? colors.critical : colors.violet);
+  const central = frame === criticalFrame ? 'critical' : frame > criticalFrame ? 'unstable' : 'stable';
+  equilibriumMarker(g, g.x(0), g.y(0), central);
   if (root > 0) {
-    dot(g, g.x(root), g.y(minimum), 4, colors.violet);
-    dot(g, g.x(-root), g.y(minimum), 4, colors.violet);
+    equilibriumMarker(g, g.x(root), g.y(minimum), 'stable');
+    equilibriumMarker(g, g.x(-root), g.y(minimum), 'stable');
   }
 
   trajectories.forEach((path, i) => {
-    if (i !== selected) dot(g, g.x(path[frame]), g.bottom + 34 + (i % 3) * 6, 2.6, '#a6cfffaa');
+    if (i !== selection?.index) dot(g, g.x(path[frame]), g.bottom + 34 + (i % 3) * 6, 2.6, '#7593dd99');
   });
-  if (selected >= 0) {
-    const x = trajectories[selected][frame];
-    segment(g, g.x(x), g.y(potential(x, model)), g.x(x), g.bottom + 34 + (selected % 3) * 6, colors.selected, 1, [2, 4]);
-    dot(g, g.x(x), g.bottom + 34 + (selected % 3) * 6, 4, colors.selected);
+  if (selection) {
+    const x = g.x(selection.x);
+    const curveY = g.y(potential(selection.x, model));
+    const particleY = g.bottom + 34 + (selection.index % 3) * 6;
+    segment(g, x, curveY, x, particleY, colors.surface, 4);
+    segment(g, x, curveY, x, particleY, colors.selected, 1.8, [4, 3]);
+    dot(g, x, curveY, 4.5, colors.surface, colors.selected);
+    dot(g, x, particleY, 6, colors.selected, colors.surface);
   }
 }
 
@@ -187,31 +215,34 @@ function trace(g, first, last, valueAt, color, width, dash = []) {
   c.setLineDash([]);
 }
 
-function drawPaths() {
+function drawPaths(selection) {
   const g = plot(pathsCanvas, contexts[1], 0, 1, -pathLimit, pathLimit);
-  drawAxes(g, [0, 0.25, 0.5, 0.75, 1], [-2, -1, 0, 1, 2], 'Reverse time t');
+  drawAxes(g, [0, 0.25, 0.5, 0.75, 1], [-2, -1, 0, 1, 2], 'Reverse time t', false);
   label(g, 'Position x', g.left, 13);
   const criticalX = g.x(criticalTime);
-  segment(g, criticalX, g.top, criticalX, g.bottom, colors.critical, 1, [4, 5]);
-  label(g, 'θc ≈ ' + thetaCritical.toFixed(4), criticalX, 13, 'center', colors.critical);
-
-  trace(g, 0, criticalFrame, () => 0, colors.violet, 1.7);
-  trace(g, criticalFrame, lastFrame, () => 0, colors.violet, 1.5, [3, 5]);
-  trace(g, criticalFrame, lastFrame, i => branches[i], colors.violet, 1.7);
-  trace(g, criticalFrame, lastFrame, i => -branches[i], colors.violet, 1.7);
+  segment(g, criticalX, g.top, criticalX, g.bottom, '#efbb7990', 1, [4, 5]);
+  label(g, 't_c ≈ ' + criticalTime.toFixed(4), criticalX, 13, 'center', colors.critical);
 
   const timeX = g.x(frameTimes[frame]);
   if (frame !== criticalFrame) segment(g, timeX, g.top, timeX, g.bottom, '#b8c5f8aa');
   trajectories.forEach((path, i) => {
-    if (i !== selected) {
-      trace(g, 0, frame, j => path[j], selected < 0 ? '#7593dd75' : '#7593dd38', 1);
+    if (i !== selection?.index) {
+      trace(g, 0, frame, j => path[j], selection ? '#7593dd45' : '#7593dd68', 0.9);
       dot(g, timeX, g.y(path[frame]), 2.4, colors.samples);
     }
   });
-  if (selected >= 0) {
-    const path = trajectories[selected];
-    trace(g, 0, frame, i => path[i], colors.selected, 2);
-    dot(g, timeX, g.y(path[frame]), 4, colors.selected, '#13163a');
+  trace(g, 0, criticalFrame, () => 0, colors.stable, 2.2);
+  trace(g, criticalFrame, lastFrame, () => 0, colors.unstable, 1.7, [4, 5]);
+  trace(g, criticalFrame, lastFrame, i => branches[i], colors.stable, 2.2);
+  trace(g, criticalFrame, lastFrame, i => -branches[i], colors.stable, 2.2);
+
+  // t = 1 is the clean endpoint, just beyond the last simulated frame.
+  for (const x of [-1, 1]) dot(g, g.x(1), g.y(x), 8, colors.surface, colors.clean);
+  if (selection) {
+    const valueAt = i => selection.path[i];
+    trace(g, 0, frame, valueAt, colors.surface, 6);
+    trace(g, 0, frame, valueAt, colors.selected, 3.2);
+    dot(g, timeX, g.y(selection.x), 6, colors.selected, colors.surface);
   }
 }
 
@@ -222,6 +253,8 @@ const messages = [
 ];
 
 function render() {
+  const path = trajectories[selected];
+  const selection = path && { index: selected, path, x: path[frame] };
   const t = frameTimes[frame];
   const theta = frameModels[frame].theta;
   const k = frame === criticalFrame ? 0 : curvature(0, frameModels[frame]);
@@ -233,9 +266,12 @@ function render() {
     (Math.abs(k) < 0.01 || Math.abs(k) > 999 ? Math.abs(k).toExponential(2) : Math.abs(k).toFixed(2)));
   $('regime').textContent = regime;
   $('explanation').textContent = explanation;
-  $('position').textContent = selected < 0 ? '18 particles' : 'x ' + trajectories[selected][frame].toFixed(3);
-  drawPotential();
-  drawPaths();
+  const position = selection ? 'x = ' + selection.x.toFixed(3) : '';
+  $('position').textContent = position || count + ' particles';
+  const selectionLabel = selection ? follow.selectedOptions[0].text + ' · ' + position : '';
+  for (const readout of selectionReadouts) readout.textContent = selectionLabel;
+  drawPotential(selection);
+  drawPaths(selection);
 }
 
 function pause() {

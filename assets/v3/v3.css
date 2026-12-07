@@ -267,6 +267,8 @@ h1, h2, h3, h4 { margin: 0; font-weight: 400; }
 .pgroup.year .pgroup-h::before { display: none; }
 .pub { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 14px; margin-bottom: 20px; max-width: 62em; scroll-margin-top: 80px; }
 .pub .mk { width: 12px; height: 12px; margin-top: 6px; background: var(--t); }
+.pub:has(> .pub-alias) { position: relative; }
+.pub-alias { position: absolute; inset: 0 auto auto 0; scroll-margin-top: 120px; }
 .pub .mk.co { background: transparent; box-shadow: inset 0 0 0 1.5px var(--t); }
 .pub .t { font-weight: 500; font-size: 16.5px; line-height: 1.36; letter-spacing: -0.01em; }
 .pub .t a { text-decoration: none; }

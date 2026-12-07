@@ -151,6 +151,19 @@
   var pubsRoot = document.querySelector("[data-pubs]");
   var pubTools = document.querySelector("[data-pub-group]");
   if (pubsRoot && pubTools) {
+    // Fonts and the research map can shift the publications after the initial fragment scroll.
+    function alignPublicationAlias() {
+      var target = document.getElementById(window.location.hash.slice(1));
+      if (target && target.classList.contains("pub-alias")) {
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    }
+
+    window.addEventListener("hashchange", alignPublicationAlias);
+    window.addEventListener("load", function () {
+      document.fonts.ready.then(alignPublicationAlias);
+    });
+
     var themeGroups = Array.prototype.slice.call(pubsRoot.querySelectorAll(".pgroup"));
     var original = Array.prototype.slice.call(pubsRoot.querySelectorAll(".pub")).map(function (el) { return [el, el.parentNode]; });
     var yearBox = null;

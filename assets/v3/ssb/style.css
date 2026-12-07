@@ -1,5 +1,6 @@
 /* Scoped styles for the SSB player embedded in a V3 paper. */
 .v3-reading d-article > .ssb-experiment { grid-column: wide; margin: 0; }
+.ssb-experiment#container, .ssb-experiment #plot1, .ssb-experiment #plot2 { scroll-margin-top: 120px; }
 .ssb-experiment {
   min-width: 0;
   color-scheme: dark;

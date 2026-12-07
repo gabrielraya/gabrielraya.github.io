@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+
+<html>
+  <head><!-- Metadata, OpenGraph and Schema.org -->
+
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+<title>Gabriel Raya | Spontaneous symmetry breaking in generative diffusion models</title>
+<link rel="canonical" href="https://www.gabrielraya.com/blog/2023/symmetry-breaking-diffusion-models/">
+
+<meta property="og:site_name" content="Gabriel Raya" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Gabriel Raya | Spontaneous symmetry breaking in generative diffusion models" />
+<meta property="og:url" content="https://www.gabrielraya.com/blog/2023/symmetry-breaking-diffusion-models/" />
+<meta property="og:description" content="Gabriel Raya — researcher studying generative models as noise-to-structure systems, with a focus on diffusion dynamics, information-guided training, and controllable generation." />
+
+
+<meta property="og:image" content="https://www.gabrielraya.com/assets/img/prof_pic.jpg" />
+
+
+
+<meta name="author" content="Gabriel  Raya" />
+<meta name="description" content="Gabriel Raya — researcher studying generative models as noise-to-structure systems, with a focus on diffusion dynamics, information-guided training, and controllable generation.">
+
+<!-- Meta Data -->
+
+
+
+<!-- Bootstrap & MDB -->
+<link href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css" rel="stylesheet" integrity="sha512-MoRNloxbStBcD8z3M/2BmnT+rg4IsMxPkXaGh2zD6LGNNFE80W3onsAhRcMAMrSoyWL9xD7Ert0men7vR8LUZg==" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/mdbootstrap/4.19.1/css/mdb.min.css" integrity="sha512-RO38pBRxYH3SoOprtPTD86JFOclM51/XTIdEPh5j8sj4tp8jmQIx26twG52UaLi//hQldfrh7e51WzP9wuP32Q==" crossorigin="anonymous" />
+
+<!-- Fonts & Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.14.0/css/all.min.css"  integrity="sha512-1PKOgIY59xJ8Co8+NE6FZ+LOAZKjy+KY8iq0G4B3CyeY6wYHN3yt9PW0XpSriVlkMXe40PTKnXrLnZ9+fkDaog==" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.0/css/academicons.min.css" integrity="sha512-W4yqoT1+8NLkinBLBZko+dFB2ZbHsYLDdr50VElllRcNt2Q4/GSs6u71UHKxB7S6JEMCp5Ve4xjh3eGQl/HRvg==" crossorigin="anonymous">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+<!-- Code Syntax Highlighting -->
+<link rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css" />
+
+<!-- Styles -->
+<link rel="icon" href="/assets/img/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/assets/img/favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/img/favicon-16x16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" sizes="180x180">
+
+<link rel="stylesheet" href="/assets/css/main.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/v3/chrome.css">
+
+
+<!-- JQuery -->
+<!-- jQuery -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script>
+
+
+
+<!-- Theming-->
+
+
+
+  <!-- Global site tag (gtag.js) - Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-BC981LW1SD"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag() { dataLayer.push(arguments); }
+    gtag('js', new Date());
+
+    gtag('config', 'G-BC981LW1SD');
+  </script>
+
+
+
+
+
+    <!-- jQuery -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.5.1/jquery.min.js" integrity="sha512-bLT0Qm9VnAYZDflyKcBaQ2gg0hSYNQrJ8RilYldYQ1FxQYoCLtUjuuRuZo+fjqhx/qtq/1itJ0C2ejDxltZVFg==" crossorigin="anonymous"></script>
+
+    
+<!-- MathJax -->
+<script type="text/javascript">
+  window.MathJax = {
+    tex: {
+      tags: 'ams',
+      inlineMath: [['$', '$'], ['\\(', '\\)']],
+      displayMath: [['$$', '$$'], ['\\[', '\\]']]
+    }
+  };
+</script>
+<script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.1/es5/tex-mml-chtml.js"></script>
+
+
+    
+    <link rel="stylesheet" href="/assets/v3/article.css">
+    <script defer src="/assets/v3/article.js"></script>
+    
+    
+    <link rel="stylesheet" href="/assets/v3/ssb/style.css">
+    <script type="module" src="/assets/v3/ssb/player.mjs"></script>
+    
+    <!-- Distill js -->
+    <script src="/assets/js/distillpub/template.v2.js"></script>
+    <script src="/assets/js/distillpub/transforms.v2.js"></script>
+    <script src="/assets/js/distillpub/overrides.js"></script>
+    
+    <!-- Page/Post style -->
+    <style type="text/css">
+      /* This paper only: larger authors and abstract figure */ .paper-authors-compact .paper-author-name {
+  font-size: 1.05rem;
+  margin-bottom: 0.25rem;
+} .paper-authors-compact .paper-author-affil {
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+} .paper-teaser-stack {
+  max-width: 100% !important;
+} .paper-teaser-stack .figure-caption {
+  font-size: 0.95rem;
+} .fake-img {
+  background: #bbb;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  box-shadow: 0 0px 4px rgba(0, 0, 0, 0.1);
+  margin-bottom: 12px;
+} .fake-img p {
+  font-family: monospace;
+  color: white;
+  text-align: left;
+  margin: 12px 0;
+  text-align: center;
+  font-size: 16px;
+} .list li {
+  margin-top: 0.1em;
+  margin-bottom: 0.1em;
+} .list ul {
+  margin-top: 0.;
+  margin-bottom: 0.;
+  line-height: 1.1em;
+} .responsive-video {
+  position: relative;
+  padding-bottom: 56.25%; /* 16:9 Aspect Ratio */
+  height: 0;
+} .responsive-video iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+} .ssb-opening-extras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+} .ssb-opening-extras details {
+  flex: 0 1 auto;
+  border: 1px solid var(--article-rule);
+  border-radius: 6px;
+  padding: 6px 12px;
+} .ssb-opening-extras details[open] {
+  flex-basis: 100%;
+} .ssb-opening-extras summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+} .ssb-opening-extras details > p {
+  margin: 8px 0 2px;
+} .ssb-opening-extras .responsive-video {
+  width: min(100%, 560px);
+  height: auto;
+  aspect-ratio: 16 / 9;
+  padding-bottom: 0;
+  margin: 8px 0 2px;
+} .ssb-potential-narrow { display: none; } @media (max-width: 600px) {
+  .ssb-potential-wide { display: none; }
+  .ssb-potential-narrow { display: inline; }
+} .ssb-gls-panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 328px));
+  justify-content: center;
+  gap: 16px;
+} .ssb-gls-panels img { display: block; width: 100%; height: auto; } @media (max-width: 559px) {
+  .ssb-gls-panels { grid-template-columns: minmax(0, 328px); }
+}
+
+    </style>
+
+    <style>
+      /* Top section: title keeps site font (Inter); figure unchanged */
+      .highlight-clean h1 {
+        color: #363535 !important;
+        font-family: inherit !important;
+      }
+      .method { font-variant: small-caps; }
+      /* In-article headings only */
+      d-article h1, d-article h2, d-article h3 {
+        color: #363535 !important;
+        font-family: Arial, sans-serif !important;
+      }
+      .paper-authors-compact .paper-author-name {
+        font-size: 0.8rem;
+        line-height: 1.2;
+        margin-bottom: 0.15rem;
+      }
+      .paper-authors-compact .paper-author-name a {
+        color: #0079FF;
+        text-decoration: none;
+      }
+      .paper-authors-compact .paper-author-affil {
+        font-size: 0.65rem;
+        line-height: 1.2;
+        color: #555;
+        margin-bottom: 0.5rem;
+      }
+      .paper-authors-inline {
+        font-size: 1rem;
+        line-height: 1.6;
+        color: #333;
+      }
+      .paper-authors-inline a {
+        color: #0079FF;
+        text-decoration: none;
+      }
+      .paper-authors-inline sup {
+        font-size: 0.7em;
+      }
+      .paper-teaser-stack {
+        max-width: 480px;
+        margin-left: auto;
+        margin-right: auto;
+      }
+      .paper-teaser-stack.paper-teaser-grid {
+        max-width: 920px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.5rem;
+      }
+      .paper-teaser-stack.paper-teaser-grid .paper-teaser-caption {
+        grid-column: 1 / -1;
+      }
+      .paper-teaser-stack img + img {
+        margin-top: 0.5rem;
+      }
+      .paper-teaser-grid img + img {
+        margin-top: 0;
+      }
+      .paper-teaser-stack .figure-caption {
+        font-size: 0.85rem;
+      }
+      .paper-teaser-title {
+        font-size: 1.05rem;
+        color: #363535;
+      }
+      .paper-teaser-title p {
+        margin-bottom: 0;
+      }
+    </style>
+  </head>
+
+
+
+  <body class="v3-chrome"><a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/">Gabriel Raya</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/#research">Research</a>
+      <a href="/blog/" aria-current="page">Writing</a>
+      <a href="/publications/">Publications</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+
+    <div class="post distill" id="content">
+
+      
+      
+      <div class="v3-top dark field t-dynamics">
+  <div class="wrap">
+    <header class="v3-head">
+      <div class="crumbs label"><a href="/blog/">Writing</a> / Article</div>
+      <div class="v3-theme">Generative dynamics &amp; sampling &middot; Research article</div>
+      <h1>Spontaneous symmetry breaking in<br>generative diffusion models</h1>
+      
+      
+      <div class="v3-byline">
+        <ul class="v3-authors" aria-label="Authors">
+          
+          <li><div class="n"><a href="https://gabrielraya.com/">Gabriel Raya</a></div><div class="f">JADS Research</div></li>
+          
+          <li><div class="n"><a href="https://www.ru.nl/en/people/ambrogioni-l">Luca Ambrogioni</a></div><div class="f">Radboud University</div></li>
+          
+        </ul>
+        <div class="v3-actions">
+          <div class="meta">31 May 2023</div>
+          
+          <a class="v3-btn" href="https://arxiv.org/abs/2305.19693" target="_blank" rel="noopener">Paper (arXiv) <span class="k">&#8599;</span></a>
+          
+          <a class="v3-btn" href="https://github.com/gabrielraya/symmetry_breaking_diffusion_models" target="_blank" rel="noopener">Code <span class="k">&#8599;</span></a>
+        </div>
+      </div>
+      
+    </header>
+    
+  </div>
+</div>
+
+
+      
+      <div class="v3-reading" data-article-reading>
+        <details class="v3-contents" data-article-contents hidden>
+          <summary>Contents</summary>
+          <nav aria-label="Article contents"><ol></ol></nav>
+        </details>
+      
+      <d-article id="article-introduction">
+        
+
+        <div class="ssb-opening-extras">
+  <details id="talk">
+    <summary>NeurIPS talk</summary>
+<div class="responsive-video">
+    <iframe src="https://www.youtube.com/embed/IG0NNE9bpWU?si=UJWq4pH10XxrY9nE&amp;start=1" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+</div>
+    <p><a href="https://www.youtube.com/watch?v=IG0NNE9bpWU">Watch the NeurIPS talk on YouTube</a></p>
+  </details>
+  <details id="abstract">
+    <summary>Paper abstract</summary>
+<p align="justify">
+ Generative diffusion models have recently emerged as a leading approach for generating high-dimensional data. In this paper, we show that the dynamics of these models exhibit a spontaneous symmetry breaking that divides the generative dynamics into two distinct phases: 1) A linear steady-state dynamics around a central fixed-point and 2) an attractor dynamics directed towards the data manifold. These two "phases'' are separated by the change in stability of the central fixed-point, with the resulting window of instability being responsible for the diversity of the generated samples. Using both theoretical and empirical evidence, we show that an accurate simulation of the early dynamics does not significantly contribute to the final generation, since early fluctuations are reverted to the central fixed point. To leverage this insight, we propose a Gaussian late initialization scheme, which significantly improves model performance, achieving up to 3x FID improvements on fast samplers, while also increasing sample diversity (e.g., racial composition of generated CelebA images). Our work offers a new way to understand the generative dynamics of diffusion models that has the potential to bring about higher performance and less biased fast-samplers.
+ </p>
+  </details>
+</div>
+
+<h2 id="summary">Summary</h2>
+<div class="list">
+<ul>
+  <li><p align="justify">We show that the generative dynamics of diffusion models exhibit a <em>spontaneous symmetry-breaking</em> phenomenon, resulting in two distinct generative phases:</p></li>
+  <div class="list">
+  <ul>
+    <li><b>Phase 1</b>: A linear steady-state dynamics centered around a fixed point.</li>
+    <li><b>Phase 2</b>: An attractor dynamics that guides the model towards the data manifold.</li>
+  </ul>
+  </div>
+  <li><p align="justify">The period of instability during this transition contributes to the diversity of generated samples.</p></li>
+  <li><p align="justify">We propose Gaussian late initialization, which reduces FID by nearly a factor of three on CelebA32 with five-step DDPM sampling (40.92 to 14.79). This follows from the early dynamics, where fluctuations are pulled back toward a central fixed point and need not be accurately simulated.</p></li>
+</ul>
+<!-- <div style="align: left; text-align:center;" id="figure2">
+        <img class="img-fluid  " src="/assets/img/ssdm/1d-example-phase-portrait_.png" style="width: 70%;">
+        <figcaption class="figure-caption text-center"><b>Figure 2</b>. Bifurcation analysis of the generative dynamics of a one-dimensional diffusion model, demonstrating a bifurcation at the critical value θc</figcaption>
+</div> -->
+</div>
+
+<figure id="figure1">
+  <img class="img-fluid" src="/assets/img/ssdm/main_image_hq.png" alt="Paper Figure 1 shows potentials and stochastic paths for the two-point model and selected denoising trajectories on CelebA-HQ 256 × 256" width="2455" height="886" loading="lazy" decoding="async" />
+  <figcaption class="figure-caption">Figure 1: Symmetry breaking in a one-dimensional problem (a) with two data points (-1,1) and on (b) CelebA-HQ 256 × 256. Figures on top show the potential at different time points. <a href="/assets/img/ssdm/main_image_hq.png">View Figure 1 at full size</a></figcaption>
+</figure>
+
+<p align="justify">
+In the two-point example in Figure 1a, the reverse diffusion initially pulls small fluctuations back toward the origin. As the origin loses stability, the drift amplifies small displacements and the trajectories begin to separate.
+</p>
+
+<h2 id="when-one-well-becomes-two">When one well becomes two</h2>
+
+<p>Follow the stochastic reverse diffusion from Figure 1a toward two equally likely data points, −1 and +1. Watch what happens to fluctuations around the origin as the restoring force weakens.</p>
+
+<section class="ssb-experiment" id="container" aria-labelledby="when-one-well-becomes-two">
+  <div class="transport">
+    <button id="ssb-play" class="play" type="button">Play</button>
+    <div class="timeline">
+      <div class="timeline-label"><label for="ssb-time">Reverse time</label><output id="ssb-clock" for="ssb-time" aria-live="off"></output></div>
+      <div class="slider"><input id="ssb-time" type="range" min="0" value="0" step="1" aria-describedby="ssb-range-help" /><span id="ssb-critical-tick" aria-hidden="true"></span></div>
+      <div id="ssb-range-help" class="range-help"><span>Noise</span><span>Near data</span></div>
+    </div>
+    <button id="ssb-jump" type="button">Jump to critical</button>
+  </div>
+
+  <div class="plots">
+    <figure id="plot1">
+      <div class="figure-head"><h3>Potential</h3><span>U(x, t) − U(0, t)</span></div>
+      <canvas id="ssb-potential" role="img" aria-label="Instantaneous reverse-drift potential, with particle positions shown on a separate row below the curve." aria-describedby="ssb-potential-note"></canvas>
+      <output class="selection-readout" id="ssb-potential-selection" for="ssb-follow ssb-time" aria-live="off"></output>
+      <figcaption id="ssb-potential-note">Dots below the axis show the particles. The coral guide projects the selected particle’s position onto the potential curve. Diamonds mark stable equilibria, and the dashed square marks the unstable origin.</figcaption>
+    </figure>
+
+    <figure id="plot2">
+      <div class="figure-head"><h3>Sample paths</h3><span>Stochastic reverse VP</span></div>
+      <canvas id="ssb-trajectories" role="img" aria-label="Simulated paths in reverse time. Smooth solid branches mark stable instantaneous drift equilibria, a dashed branch marks the unstable origin, and an amber vertical line marks the critical reverse time. Open circles at t = 1 mark the two clean data points." aria-describedby="ssb-path-note"></canvas>
+      <output class="selection-readout" id="ssb-path-selection" for="ssb-follow ssb-time" aria-live="off"></output>
+      <figcaption id="ssb-path-note" class="legend">
+        <span><i class="swatch stable" aria-hidden="true"></i> Stable equilibrium</span>
+        <span><i class="swatch unstable" aria-hidden="true"></i> Unstable equilibrium</span>
+        <span><i class="swatch samples" aria-hidden="true"></i> Stochastic trajectory</span>
+        <span><i class="swatch clean" aria-hidden="true"></i> Clean data points</span>
+        <small>Paths fluctuate under the reverse SDE. The selected path and its particle are highlighted in coral.</small>
+      </figcaption>
+    </figure>
+  </div>
+
+  <div class="observation">
+    <div class="curvature">
+      <span class="eyebrow">CURVATURE AT x = 0</span>
+      <output id="ssb-curvature" aria-live="off"></output>
+    </div>
+    <div class="interpretation">
+      <h3 id="ssb-regime"></h3>
+      <p id="ssb-explanation"></p>
+    </div>
+  </div>
+
+  <div class="options">
+    <form id="ssb-seed-form">
+      <label for="ssb-seed">Seed</label>
+      <input id="ssb-seed" name="seed" type="number" min="0" max="4294967295" step="1" value="43" required="" />
+      <button type="submit">Reset</button>
+      <button type="button" id="ssb-new-seed">New seed</button>
+    </form>
+    <div class="follow"><label for="ssb-follow">Follow a path</label><select id="ssb-follow"><option value="-1">All paths</option></select><output id="ssb-position" for="ssb-follow" aria-live="off"></output></div>
+  </div>
+  <span class="sr-only" id="ssb-announcement" role="status"></span>
+  <noscript><p class="noscript">JavaScript is required to run the stochastic simulation.</p></noscript>
+</section>
+
+<p class="ssb-model-note">The critical signal coefficient is θ<sub>c</sub> = √(√2 − 1) ≈ 0.6436. The vertical marker shows when the chosen VP schedule reaches it, at reverse time t<sub>c</sub> ≈ 0.7074. The ensemble starts from the exact finite-time noisy mixture. Playback stops at t = 0.9999, before the two Gaussians collapse to point masses.</p>
+
+<h2 id="curvature-and-stability">Curvature and stability</h2>
+
+<p align="justify">
+For the purpose of our analysis, we re-express the generative dynamics of the diffusion model in terms of a potential energy function \(u(x,t)\). The deterministic drift is \(-\partial_x u\). The stochastic process also has a Brownian term with amplitude \(\sqrt{\beta(1-t)}\). Write \(t\) for normalized reverse time, \(s=1-t\) for forward time, and \(\theta=\theta_s\), where \(\theta_s=\exp(-\tfrac12\int_0^s\beta(r)\,dr)\) and \(\beta(s)=0.1+19.9s\) for the schedule used here. The two noisy components have means \(\pm\theta\) and variance \(v=1-\theta^2\).
+</p>
+
+<p id="equation" align="justify">
+The potential in the paper’s VP-SDE (DDPM), up to a term independent of \(x\), is
+<span class="ssb-potential-wide">
+\[
+  \begin{aligned}
+  u(x,t) &amp;= \beta(s)\Bigl[-\frac{x^2}{4}  - \log\bigl(e^{-(x-\theta)^2/(2v)} + e^{-(x+\theta)^2/(2v)}\bigr)\Bigr].
+  \end{aligned}
+\]
+</span>
+<span class="ssb-potential-narrow">
+\[
+  \begin{aligned}
+  &amp;u(x,t) = \beta(s)\Bigl[-\frac{x^2}{4} \\
+  &amp;\quad{} - \log\bigl(e^{-(x-\theta)^2/(2v)} \\
+  &amp;\qquad\quad{} + e^{-(x+\theta)^2/(2v)}\bigr)\Bigr].
+  \end{aligned}
+\]
+</span>
+The simulation plots \(u(x,t)-u(0,t)\), which leaves the drift and curvature unchanged. <a href="/assets/img/ssdm/eq1.PNG">Original equation figure</a>
+</p>
+
+<p align="justify">
+The symmetry under \(x\mapsto -x\) makes the origin a fixed point of the drift at every time. Its curvature tells us what happens to a small displacement:
+\[
+  \left.\frac{\partial^2 u}{\partial x^2}\right|_{x=0}
+    = -\beta(s)\left(\frac{1}{2}+\frac{2\theta^2-1}{(1-\theta^2)^2}\right).
+\]
+Positive curvature gives a restoring drift. As \(\theta\) increases, the curvature falls to zero at \(\theta_c=\sqrt{\sqrt{2}-1}\). Beyond that point, the curvature is negative and the drift amplifies small displacements from the origin. Two stable fixed points emerge. Their locations satisfy
+\[
+  (1+\theta^2)x^*=2\theta\tanh\left(\frac{\theta x^*}{1-\theta^2}\right).
+\]
+</p>
+
+<p align="justify">
+The three branches form the pitchfork shown in the experiment. They are the equilibria of the drift at each instant. The stochastic paths continue to fluctuate and can still cross the origin after the instability. The potential retains its symmetry, and both outcomes remain equally probable across the ensemble. The critical parameter and fixed-point equation are the paper’s results <a href="https://arxiv.org/html/2305.19693v3#S3.SS1">(§3.1, Eqs. 7–10)</a>. The value \(t_c\) in the simulation is obtained by evaluating when the paper’s linear VP schedule reaches \(\theta_c\) <a href="https://arxiv.org/html/2305.19693v3#A5.SS2">(Appendix E.2)</a>.
+</p>
+
+<h2 id="trained-diffusion-models">Spontaneous symmetry breaking in trained diffusion models</h2>
+
+<p>In the two-point model, the early drift damps fluctuations around the origin. This suggests asking how much of the early dynamics a fast sampler needs to simulate.</p>
+
+<p>The two-point model has an analytically determined stability threshold. For trained models, we varied the starting time while initializing from a standard Gaussian. FID changed little at first, then rose sharply when sampling started too late. This gives an indirect estimate of an early transition, without measuring a Hessian eigenvalue crossing.</p>
+
+<figure id="figure2">
+    <img class="img-fluid" src="/assets/img/ssdm/late_start.png" loading="lazy" decoding="async" alt="FID against starting time and ImageNet64 samples initialized at different times" style="width: 100%;" />
+    <figcaption class="figure-caption" style="text-align: justify;"><b>Figure 2</b>. Analysis of the model’s performance, as measured by FID scores, for different starting times using three different sampling methods: the normal DDPM sampler with decreasing time steps from T = 1000 to 0, and fast sampler DDIM and PSDM for 10 and 5 denoising steps. The vertical line marks the maximum of the second derivative of the FID curve, an indirect indicator of an early transition. (e) Illustrates sample generation on Imagenet64, while progressively varying the starting time from 1000 to 100. <a href="/assets/img/ssdm/late_start.png">View Figure 2 at full size</a></figcaption>
+</figure>
+
+<p>Figure 1b shows the potential along interpolating paths between generated samples. The potential along these paths split into two wells later in the reverse process than the transition suggested by FID, indicating that trained models may undergo more than one instability.</p>
+
+<h3 id="late-start-initialization">Late start initialization</h3>
+
+<p align="justify">
+The idea is to skip part of the early mean-reverting phase while the noisy data distribution is still close to a multivariate Gaussian. For the trained models, we select the starting time empirically by comparing FID at different starts with a fixed number of denoising steps. Our Gaussian initialization scheme, "Gaussian late start" (gls), estimates the mean and covariance matrix of the noise-corrupted dataset at the chosen time and draws the initial samples from the fitted Gaussian. This addresses the distributional mismatch issue that arises from a late start initialization.
+</p>
+
+<figure id="gls-comparison">
+  <div class="ssb-gls-panels">
+    <div>
+      <strong>Standard Gaussian</strong>
+      <img src="/assets/img/ssdm/gls-standard-start-500.png" alt="Grid of CelebA64 samples from five-step DDIM with standard Gaussian initialization" width="328" height="328" loading="lazy" decoding="async" />
+    </div>
+    <div>
+      <strong>Gaussian fitted at the start</strong>
+      <img src="/assets/img/ssdm/gls-fitted-start-500.png" alt="Grid of CelebA64 samples from five-step DDIM with a Gaussian fitted to the noisy data at the starting step" width="328" height="328" loading="lazy" decoding="async" />
+    </div>
+  </div>
+  <figcaption class="figure-caption">
+    Same CelebA64 checkpoint, five-step DDIM schedule, and starting time <span style="white-space: nowrap;">(\(s_{\mathrm{start}}=500\));</span> only the initialization distribution changes. Independent draws shown for qualitative comparison.<br />
+    <a href="https://colab.research.google.com/drive/1ONQgBFye2MF9YSHszNvYApzqKYmh_JpA?usp=sharing" style="text-decoration: underline;">Run the GLS notebook in Colab</a>
+  </figcaption>
+</figure>
+
+<h3 id="boost-performance-on-fast-samplers">Boost performance on fast samplers</h3>
+
+<p>Tables 1a, 1b, and 1c present results for stochastic DDPM and deterministic dynamics using the DDIM and PNDM samplers, demonstrating the performance boost achieved by the Gaussian late start approach in the vanilla samplers.</p>
+
+<figure id="table1" style="text-align: center;">
+    <img class="img-fluid" src="/assets/img/ssdm/results.png" loading="lazy" decoding="async" alt="Table 1 compares FID with and without Gaussian late initialization for DDPM, DDIM, and PNDM" style="width: 100%;" />
+  <figcaption class="figure-caption" style="text-align: justify;">Table 1: Summary of findings regarding image generation quality, as measured by FID scores. The performance of the stochastic DDPM sampler (a) is compared to the deterministic DDIM (b) and PNDM (c) samplers in the vanilla case, as well as our Gaussian late start initialization scheme denoted as "gls". Results are presented for 3, 5, and 10 denoising steps (denoted as "n") across diverse datasets.<br /><a href="/assets/img/ssdm/results.png">View Table 1 at full size</a></figcaption>
+</figure>
+
+<h3 id="the-striking-performance-boost">The Striking Performance Boost</h3>
+
+<p align="justify">
+On CelebA32, Gaussian late initialization reduced DDPM FID from 26.79 to 11.05 with ten denoising steps and from 40.92 to 14.79 with five steps (Table 1a in the paper). Lower FID is better.
+</p>
+<figure id="figure3" style="text-align: center;">
+    <img class="img-fluid" src="/assets/img/ssdm/ddpm_results.PNG" loading="lazy" decoding="async" alt="CelebA64 DDPM samples for five and ten denoising steps, with and without Gaussian late initialization" style="width: 100%;" />
+    <figcaption class="figure-caption" style="text-align: justify;">Figure 3.  Comparison of stochastic DDPM samplers on CelebA64 with varying denoising steps. Subfigures (a) and (c) represent the generative model performance for 5 denoising steps, while (b) and (d) showcase the results for 10 denoising steps. The DDPM was initialized with the common standard initialization point sstart = 800 for 5 steps and sstart = 900 for 10 steps. Gaussian late start (gls-DDPM) used sstart = 400 and achieved lower FID at both step counts.</figcaption>
+</figure>
+
+<h3 id="diversity-analysis">Diversity analysis</h3>
+<p>Our analysis suggests that sampling around the instability matters for diversity because small changes during this window can be amplified and affect the final samples. In the CelebA64 comparison in Figure 4, five-step GLS-DDIM produced a broader distribution of classifier-assigned facial race categories than five-step DDIM.</p>
+
+<figure style="align: left; text-align:center;" id="figure4">
+        <img class="img-fluid  " src="/assets/img/ssdm/diversity_analysis.png" loading="lazy" decoding="async" alt="CelebA64 race composition for the training set and three DDPM or DDIM sampler settings" style="width: 100%;" />
+        <figcaption class="figure-caption" style="text-align: justify;">Figure 4. Distribution of classifier-assigned facial race categories on CelebA64, measured over 50,000 generated samples for (c) GLS-DDIM and (d) DDIM with 5 denoising steps. Results obtained on (a) training set and (b) DDPM using 1000 denoising steps are provided for reference. Corresponding samples obtained by each set are shown on top of the pie charts. <a href="/assets/img/ssdm/diversity_analysis.png">View Figure 4 at full size</a></figcaption>
+</figure>
+
+<h2 id="citation">Cite the paper</h2>
+
+<p><a href="https://proceedings.neurips.cc/paper_files/paper/2023/hash/d0da30e312b75a3fffd9e9191f8bc1b0-Abstract-Conference.html">NeurIPS 2023 proceedings</a> · <a href="https://arxiv.org/abs/2305.19693">arXiv version</a></p>
+
+<pre><code>@article{raya2023spontaneous,
+  title={Spontaneous symmetry breaking in generative diffusion models},
+  author={Raya, Gabriel and Ambrogioni, Luca},
+  journal={Advances in Neural Information Processing Systems},
+  volume={36},
+  pages={66377--66389},
+  year={2023}
+}</code></pre>
+
+      </d-article>
+      </div>
+
+      
+
+
+      <d-appendix>
+        <d-footnote-list></d-footnote-list>
+        <d-citation-list></d-citation-list>
+      </d-appendix>
+
+    </div>
+
+    <!-- Footer --><footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; 2026 Gabriel Raya</span>
+    <span>Last updated December 7, 2026</span>
+  </div>
+</footer>
+
+
+    <d-bibliography src="/assets/bibliography/"></d-bibliography>
+
+    
+<!-- Bootsrap & MDB scripts -->
+  <!-- <script src="https://cdn.jsdelivr.net/npm/bootstrap@4.5.2/dist/js/bootstrap.bundle.min.js" integrity="sha512-M5KW3ztuIICmVIhjSqXe01oV2bpe248gOxqmlcYrEzAvws7Pw3z6BK0iGbrwvdrUQUhi3eXgtxp5I8PDo9YfjQ==" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mdbootstrap@4.19.1/js/mdb.min.js" integrity="sha512-Mug9KHKmroQFMLm93zGrjhibM2z2Obg9l6qFG2qKjXEXkMp/VDkI4uju9m4QKPjWSwQ6O2qzZEnJDEeCw0Blcw==" crossorigin="anonymous"></script> -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/2.4.4/umd/popper.min.js" integrity="sha512-eUQ9hGdLjBjY3F41CScH3UX+4JDSI9zXeroz7hJ+RteoCaY+GP/LDoM8AO+Pt+DRFw3nXqsjh9Zsts8hnYv8/A==" crossorigin="anonymous"></script>
+  <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js" integrity="sha512-M5KW3ztuIICmVIhjSqXe01oV2bpe248gOxqmlcYrEzAvws7Pw3z6BK0iGbrwvdrUQUhi3eXgtxp5I8PDo9YfjQ==" crossorigin="anonymous"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/mdbootstrap/4.19.1/js/mdb.min.js" integrity="sha512-Mug9KHKmroQFMLm93zGrjhibM2z2Obg9l6qFG2qKjXEXkMp/VDkI4uju9m4QKPjWSwQ6O2qzZEnJDEeCw0Blcw==" crossorigin="anonymous"></script>
+
+    <!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BC981LW1SD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-BC981LW1SD');
+</script>
+
+  </body>
+</html>

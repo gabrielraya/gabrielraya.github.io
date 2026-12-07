@@ -1,24 +1,78 @@
----
-layout: v3
-title: blog
-description: Research articles and tutorials on generative models by Gabriel Raya.
----
-{%- assign n_research = 0 -%}
-{%- assign n_tutorial = 0 -%}
-{%- for post in site.posts -%}
-  {%- assign w = site.data.writing[post.url] -%}
-  {%- if w.type == "tutorial" -%}{%- assign n_tutorial = n_tutorial | plus: 1 -%}{%- else -%}{%- assign n_research = n_research | plus: 1 -%}{%- endif -%}
-{%- endfor -%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
 
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gabriel Raya | blog</title>
+<link rel="canonical" href="https://www.gabrielraya.com/blog/">
+
+<meta property="og:site_name" content="Gabriel Raya" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Gabriel Raya | blog" />
+<meta property="og:url" content="https://www.gabrielraya.com/blog/" />
+<meta property="og:description" content="Research articles and tutorials on generative models by Gabriel Raya." />
+
+
+<meta property="og:image" content="https://www.gabrielraya.com/assets/img/prof_pic.jpg" />
+
+
+
+<meta name="author" content="Gabriel  Raya" />
+<meta name="description" content="Gabriel Raya — researcher studying generative models as noise-to-structure systems, with a focus on diffusion dynamics, information-guided training, and controllable generation.">
+
+<link rel="icon" href="/assets/img/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/assets/img/favicon-32x32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/assets/img/favicon-16x16.png" type="image/png" sizes="16x16">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png" sizes="180x180">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="/assets/v3/v3.css">
+
+<script>
+  window.MathJax = { tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]] }, chtml: { scale: 0.95 }, options: { enableMenu: false } };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.1/es5/tex-mml-chtml.js"></script>
+
+
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-BC981LW1SD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-BC981LW1SD');
+</script>
+
+
+</head>
+<body>
+<a class="skip-link" href="#content">Skip to content</a>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="/">Gabriel Raya</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a href="/#research">Research</a>
+      <a href="/blog/" aria-current="page">Writing</a>
+      <a href="/publications/">Publications</a>
+      <a href="/#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="content">
 <section class="blog-top dark field" aria-labelledby="h-writing">
   <div class="wrap">
     <h1 id="h-writing">Writing</h1>
     <div>
       <p class="dek">Long-form technical writing on generative models: explanations of my research through derivations, simulations, and experiments, alongside tutorials.</p>
       <div class="filters" data-filters role="group" aria-label="Filter by type">
-        <button type="button" data-type="all" aria-pressed="true">All<span class="n">{{ site.posts | size }}</span></button>
-        <button type="button" data-type="research" aria-pressed="false">Research articles<span class="n">{{ n_research }}</span></button>
-        <button type="button" data-type="tutorial" aria-pressed="false">Tutorials<span class="n">{{ n_tutorial }}</span></button>
+        <button type="button" data-type="all" aria-pressed="true">All<span class="n">4</span></button>
+        <button type="button" data-type="research" aria-pressed="false">Research articles<span class="n">3</span></button>
+        <button type="button" data-type="tutorial" aria-pressed="false">Tutorials<span class="n">1</span></button>
       </div>
       <ul class="theme-key" aria-label="Research themes">
         <li class="t-dynamics">Generative dynamics &amp; sampling</li>
@@ -33,35 +87,87 @@ description: Research articles and tutorials on generative models by Gabriel Ray
 <section class="band mist">
   <div class="wrap">
     <ol class="entries">
-      {%- for post in site.posts %}
-      {%- assign w = site.data.writing[post.url] -%}
-      {%- if post.redirect == blank -%}{%- assign href = post.url | relative_url -%}{%- elsif post.redirect contains '://' -%}{%- assign href = post.redirect -%}{%- else -%}{%- assign href = post.redirect | relative_url -%}{%- endif -%}
-      {%- assign read_time = post.content | number_of_words | divided_by: 180 | plus: 1 %}
-      <li class="entry t-{{ w.theme | default: 'tutorial' }}" data-entry-type="{{ w.type | default: 'research' }}">
+      <li class="entry t-training" data-entry-type="research">
         <div class="entry-text">
-          <div class="entry-meta">{% if w.theme_label %}<span class="theme">{{ w.theme_label }}</span>{% endif %}{% if w.kind_label %}<span>{{ w.kind_label }}</span>{% endif %}<span>{{ post.date | date: '%-d %b %Y' }}</span><span>{{ read_time }} min</span></div>
-          <h2><a href="{{ href }}">{{ post.title }}</a></h2>
-          <p class="dek">{% if w.dek %}{{ w.dek }}{% else %}{{ post.description }}{% endif %}</p>
-          {%- if w.counts %}
+          <div class="entry-meta"><span class="theme">Information-guided training</span><span>Research article</span><span>10 Feb 2026</span><span>18 min</span></div>
+          <h2><a href="/blog/2026/infonoise/">Noise Scheduling as Information-Guided Allocation</a></h2>
+          <p class="dek">A diffusion noise schedule is not just a corruption curve. During training, it decides where optimization effort is spent. InfoNoise makes that allocation data-adaptive.</p>
           <ul class="contains" aria-label="Contains">
-            {% for c in w.counts %}<li><b>{{ c[0] }}</b> {{ c[1] }}</li>{% endfor %}
+            <li><b>4</b> dataset animations</li><li><b>11</b> display equations</li><li><b>6</b> figures</li><li><b>1</b> results table</li>
           </ul>
-          {%- endif %}
-          {%- if w.facts %}
           <dl class="facts">
-            {% for f in w.facts %}<div><dt>{{ f[0] }}</dt><dd>{{ f[1] }}</dd></div>{% endfor %}
+            <div><dt>Paper</dt><dd>arXiv:2602.18647 &middot; research conducted during the Sony AI internship</dd></div><div><dt>With</dt><dd>Bac Nguyen, Georgios Batzolis, Yuhta Takida, Dejan Stancevic, Naoki Murata, Chieh-Hsin Lai, Yuki Mitsufuji, Luca Ambrogioni</dd></div><div><dt>Theme</dt><dd><a href="/#theme-training">Information-guided training</a></dd></div>
           </dl>
-          {%- endif %}
         </div>
-        {%- if w.plate %}
         <div class="evidence">
-          <a class="plate" href="{{ href }}" tabindex="-1" aria-hidden="true"><img src="{{ w.plate | relative_url }}" alt="" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"></a>
-          {% if w.eq %}<div class="eq-panel"><span class="label">{{ w.eq_label }}</span>{{ w.eq }}</div>{% endif %}
-          {% if w.cap %}<p class="cap">{{ w.cap }}</p>{% endif %}
+          <a class="plate" href="/blog/2026/infonoise/" tabindex="-1" aria-hidden="true"><img src="/assets/img/infonoise/overview.png" alt="" loading="eager"></a>
+          <div class="eq-panel"><span class="label">Entropy-rate allocation</span>\[ \rho^\star(u) \propto \left| \frac{d}{du}H(X_0 \mid X_u) \right|. \]</div>
+          <p class="cap">A fixed training schedule can miss the region where information is resolved when the data representation changes.</p>
         </div>
-        {%- endif %}
       </li>
-      {%- endfor %}
+      <li class="entry t-memory" data-entry-type="research">
+        <div class="entry-text">
+          <div class="entry-meta"><span class="theme">Memorization &amp; generalization</span><span>Research article</span><span>12 Mar 2025</span><span>8 min</span></div>
+          <h2><a href="/blog/2025/memorization-generalization/">Memorization to Generalization: Emergence of Diffusion Models from Associative Memory</a></h2>
+          <p class="dek">In the optimal empirical denoising problem, the finite training set induces an energy landscape with a memory-like retrieval structure.</p>
+          <ul class="contains" aria-label="Contains">
+            <li><b>3</b> display equations</li><li><b>8</b> figures</li>
+          </ul>
+          <dl class="facts">
+            <div><dt>Paper</dt><dd><i>Nature Communications</i>, 2026 &middot; <a class="ext" href="https://doi.org/10.1038/s41467-026-78727-y">DOI</a></dd></div><div><dt>With</dt><dd>Bao Pham (equal first author), Matteo Negri, Mohammed J. Zaki, Luca Ambrogioni, Dmitry Krotov</dd></div><div><dt>Theme</dt><dd><a href="/#theme-memory">Memorization &amp; generalization</a></dd></div>
+          </dl>
+        </div>
+        <div class="evidence">
+          <a class="plate" href="/blog/2025/memorization-generalization/" tabindex="-1" aria-hidden="true"><img src="/assets/img/memorization_generalization/2d-example.png" alt="" loading="lazy"></a>
+          <div class="eq-panel"><span class="label">Diffusion as associative memory</span>\[ E_\sigma(x) = \frac{\lVert x\rVert^2}{2\sigma^2} - \log \sum_{i=1}^{N} \exp\left( \frac{a_\sigma}{\sigma^2}x^\top y_i - \frac{a_\sigma^2}{2\sigma^2}\lVert y_i\rVert^2 \right) + C_\sigma . \]</div>
+          <p class="cap">As the training set grows, stored-example attractors give way to spurious states and a broader low-energy structure.</p>
+        </div>
+      </li>
+      <li class="entry t-dynamics" data-entry-type="research">
+        <div class="entry-text">
+          <div class="entry-meta"><span class="theme">Generative dynamics &amp; sampling</span><span>Research article</span><span>31 May 2023</span><span>12 min</span></div>
+          <h2><a href="/blog/2023/symmetry-breaking-diffusion-models/">Spontaneous symmetry breaking in generative diffusion models</a></h2>
+          <p class="dek">We show that the generative dynamics of diffusion models exhibit a spontaneous symmetry-breaking phenomenon, resulting in two distinct generative phases.</p>
+          <dl class="facts">
+            <div><dt>Paper</dt><dd>NeurIPS 2023 &middot; <a class="ext" href="https://github.com/gabrielraya/symmetry_breaking_diffusion_models">code</a></dd></div><div><dt>With</dt><dd>Luca Ambrogioni</dd></div><div><dt>Theme</dt><dd><a href="/#theme-dynamics">Generative dynamics &amp; sampling</a></dd></div>
+          </dl>
+        </div>
+        <div class="evidence">
+          <a class="plate" href="/blog/2023/symmetry-breaking-diffusion-models/" tabindex="-1" aria-hidden="true"><img src="/assets/img/ssdm/main_image_hq.png" alt="" loading="lazy"></a>
+          <div class="eq-panel"><span class="label">Equation of state</span>\[ x^\star = \frac{2\theta}{1+\theta^2} \tanh\!\left(\frac{\theta x^\star}{1-\theta^2}\right) \]</div>
+          <p class="cap">Symmetry breaking in a two-point model (a) and CelebA-HQ 256 × 256 (b).</p>
+        </div>
+      </li>
+      <li class="entry t-tutorial" data-entry-type="tutorial">
+        <div class="entry-text">
+          <div class="entry-meta"><span class="theme">Tutorial &middot; foundations</span><span>14 Aug 2022</span><span>36 min</span></div>
+          <h2><a href="/blog/2022/diffusion-models/">Diffusion models explained</a></h2>
+          <p class="dek">A guided overview of diffusion models, from forward noising to reverse denoising, training objectives, and applications.</p>
+          <ul class="contains" aria-label="Contains">
+            <li><b>49</b> display equations</li><li><b>16</b> figures</li><li><b>1</b> animation</li>
+          </ul>
+          <dl class="facts">
+            <div><dt>Covers</dt><dd>Forward and reverse processes &middot; ELBO derivation &middot; Gaussian parameterization &middot; Langevin connection</dd></div>
+          </dl>
+        </div>
+        <div class="evidence">
+          <a class="plate" href="/blog/2022/diffusion-models/" tabindex="-1" aria-hidden="true"><img src="/assets/img/diffusion/generative_markov_chain.png" alt="" loading="lazy"></a>
+          <div class="eq-panel"><span class="label">Gaussian corruption</span>\[ q(\mathbf{x}_t \vert \mathbf{x}_0) = \mathcal{N}(\mathbf{x}_t; \sqrt{\bar{\alpha}_t} \mathbf{x}_0, (1 - \bar{\alpha}_t)\mathbf{I}) \]</div>
+          <p class="cap">Reverse diffusion represented as a generative Markov chain.</p>
+        </div>
+      </li>
     </ol>
   </div>
 </section>
+
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <span>&copy; 2026 Gabriel Raya</span>
+    <span>Last updated December 7, 2026</span>
+  </div>
+</footer>
+
+<script src="/assets/v3/v3.js" defer></script>
+</body>
+</html>

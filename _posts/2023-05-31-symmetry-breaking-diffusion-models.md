@@ -105,6 +105,11 @@ _styles: >
     padding-bottom: 0;
     margin: 8px 0 2px;
   }
+  .ssb-potential-narrow { display: none; }
+  @media (max-width: 600px) {
+    .ssb-potential-wide { display: none; }
+    .ssb-potential-narrow { display: inline; }
+  }
 ---
 
 <div class="ssb-opening-extras">
@@ -165,6 +170,14 @@ For the purpose of our analysis, we re-express the generative dynamics of the di
 
 <p id="equation" align="justify">
 The potential in the paper’s VP-SDE (DDPM), up to a term independent of \(x\), is
+<span class="ssb-potential-wide">
+\[
+  \begin{aligned}
+  u(x,t) &= \beta(s)\Bigl[-\frac{x^2}{4}  - \log\bigl(e^{-(x-\theta)^2/(2v)} + e^{-(x+\theta)^2/(2v)}\bigr)\Bigr].
+  \end{aligned}
+\]
+</span>
+<span class="ssb-potential-narrow">
 \[
   \begin{aligned}
   &u(x,t) = \beta(s)\Bigl[-\frac{x^2}{4} \\
@@ -172,6 +185,7 @@ The potential in the paper’s VP-SDE (DDPM), up to a term independent of \(x\),
   &\qquad\quad{} + e^{-(x+\theta)^2/(2v)}\bigr)\Bigr].
   \end{aligned}
 \]
+</span>
 The simulation plots \(u(x,t)-u(0,t)\), which leaves the drift and curvature unchanged. <a href="{{ '/assets/img/ssdm/eq1.PNG' | relative_url }}">Original equation figure</a>
 </p>
 

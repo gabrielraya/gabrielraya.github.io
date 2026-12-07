@@ -45,10 +45,6 @@
   theme_label: Generative dynamics &amp; sampling
   kind_label: Research article
   dek: 'We show that the generative dynamics of diffusion models exhibit a spontaneous symmetry-breaking phenomenon, resulting in two distinct generative phases. <span class="excerpt-mark">[from the article summary]</span>'
-  counts:
-    - [1, interactive potential]
-    - [1, talk video]
-    - [5, figures]
   facts:
     - [Paper, "NeurIPS 2023 &middot; <a class=\"ext\" href=\"https://github.com/gabrielraya/symmetry_breaking_diffusion_models\">code</a>"]
     - [With, Luca Ambrogioni]

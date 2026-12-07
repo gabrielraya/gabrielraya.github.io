@@ -110,6 +110,16 @@ _styles: >
     .ssb-potential-wide { display: none; }
     .ssb-potential-narrow { display: inline; }
   }
+  .ssb-gls-panels {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 328px));
+    justify-content: center;
+    gap: 16px;
+  }
+  .ssb-gls-panels img { display: block; width: 100%; height: auto; }
+  @media (max-width: 559px) {
+    .ssb-gls-panels { grid-template-columns: minmax(0, 328px); }
+  }
 ---
 
 <div class="ssb-opening-extras">
@@ -223,6 +233,23 @@ Figure 1b shows the potential along interpolating paths between generated sample
 <p align="justify">
 The idea is to skip part of the early mean-reverting phase while the noisy data distribution is still close to a multivariate Gaussian. For the trained models, we select the starting time empirically by comparing FID at different starts with a fixed number of denoising steps. Our Gaussian initialization scheme, "Gaussian late start" (gls), estimates the mean and covariance matrix of the noise-corrupted dataset at the chosen time and draws the initial samples from the fitted Gaussian. This addresses the distributional mismatch issue that arises from a late start initialization.
 </p>
+
+<figure id="gls-comparison">
+  <div class="ssb-gls-panels">
+    <div>
+      <strong>Standard Gaussian</strong>
+      <img src="{{ '/assets/img/ssdm/gls-standard-start-500.png' | relative_url }}" alt="Grid of CelebA64 samples from five-step DDIM with standard Gaussian initialization" width="328" height="328" loading="lazy" decoding="async">
+    </div>
+    <div>
+      <strong>Gaussian fitted at the start</strong>
+      <img src="{{ '/assets/img/ssdm/gls-fitted-start-500.png' | relative_url }}" alt="Grid of CelebA64 samples from five-step DDIM with a Gaussian fitted to the noisy data at the starting step" width="328" height="328" loading="lazy" decoding="async">
+    </div>
+  </div>
+  <figcaption class="figure-caption">
+    Same CelebA64 checkpoint, five-step DDIM schedule, and starting time <span style="white-space: nowrap;">(\(s_{\mathrm{start}}=500\));</span> only the initialization distribution changes. Independent draws shown for qualitative comparison.<br>
+    <a href="https://colab.research.google.com/drive/1ONQgBFye2MF9YSHszNvYApzqKYmh_JpA?usp=sharing" style="text-decoration: underline;">Run the GLS notebook in Colab</a>
+  </figcaption>
+</figure>
 
 ### Boost performance on fast samplers
 
